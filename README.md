@@ -11,41 +11,51 @@
 
 ARS 需要单独安装，本仓库不包含其代码。只做设计讨论、方案整理和进度管理时，wfh 可以独立使用；涉及上述科研生产能力时需要 ARS。设计借鉴 Matt skills，无需安装 Matt。
 
-## 安装：先装两个插件，再从 wfh 开始
+## 安装
+
+### Claude Code
 
 推荐使用最新版 **Claude Code**，或 **Claude Desktop 的 Code 标签页**。以下是会话输入框中的插件命令，请**逐条发送**，不要放进系统终端。
 
 先添加并安装 wfh：
 
 ```text
-/plugin marketplace add wanfuhao-art/wfh-science-skills
+/plugin marketplace add https://github.com/wanfuhao-art/wfh-science-skills.git
 ```
 
 ```text
 /plugin install wfh-science-skills@wfh-science-skills
 ```
 
-再添加并安装 ARS：
+需要文献检索、写作、审稿或核验时，再添加并安装 ARS：
 
 ```text
-/plugin marketplace add Imbad0202/academic-research-skills
+/plugin marketplace add https://github.com/Imbad0202/academic-research-skills.git
 ```
 
 ```text
 /plugin install academic-research-skills@academic-research-skills
 ```
 
-**安装完成后重新打开会话**，输入 `/` 检查 wfh 和 ARS 的入口。第一次可以发送：
+**安装完成后重新打开会话**，输入 `/` 检查 `wfh-science-skills:wfh` 和已安装的 ARS 入口。第一次可以发送：
 
 ```text
-/wfh-science-skills:wfh 请检查 wfh 和 ARS 是否已安装、启用并在当前会话中可调用，说明各自用途；先不要创建文件或执行研究。无法确认的项目请明确说明。
+/wfh-science-skills:wfh 请说明这个技能适合帮我做什么，先不创建文件或开展研究。
 ```
 
 之后从 `/wfh` 描述你的目标即可，无需手动切换每个 ARS 模式。本文的 `/wfh` 是简写；找不到命令或遇到重名时，使用完整入口 `/wfh-science-skills:wfh`。
 
-> 安装前请确保本机能访问 GitHub；使用代理的用户先开启代理。私有仓库需要维护者授予访问权限及本机 GitHub 认证，仅有链接无法安装。下载源码也不等于插件已被加载。
+### Codex
 
-更多方式与排错见 [完整安装指南](docs/INSTALL.md)：包括终端安装、Desktop 普通聊天的区别、更新与卸载。ARS 的可选工具与其他平台安装方式见 [ARS 官方指南](https://github.com/Imbad0202/academic-research-skills/blob/main/docs/SETUP.md)。
+装好 Node.js 和 Git 后，在研究项目根目录打开终端并执行：
+
+```bash
+npx skills add wanfuhao-art/wfh-science-skills --agent codex --skill '*' --copy --yes
+```
+
+这个命令把 **9 个目录**一起复制到项目的 `.agents/skills/`。打开新会话，输入 `$wfh` 开始。入口会读取同级的共享协议和高级技能文件。上述命令已验证技能文件安装，完整的 ARS 配套流程请使用 Claude Code。
+
+两个 GitHub 仓库目前均可公开读取。终端安装、网络排错和更新见 [完整安装指南](docs/INSTALL.md)。ARS 的可选工具与其他平台安装方式见 [ARS 官方指南](https://github.com/Imbad0202/academic-research-skills/blob/main/docs/SETUP.md)。
 
 ## 快速开始
 
@@ -55,12 +65,13 @@ ARS 需要单独安装，本仓库不包含其代码。只做设计讨论、方�
 - 直接办一件事：`/wfh 核对这份参考文献` 或 `/wfh 修改这段讨论，保持原结论边界`，不用先填完整研究方案。
 - 持续推进：`/wfh 查清这三种解释分别有什么文献支持，交付一份比较`，会在约定目标内完成准备、调用和核对；需要研究取舍、关键确认或缺材料时停下。
 - 长期课题的每个研究步骤在新的执行上下文中完成，主会话只保留研究决定、进度和验收结论；上下文不随步骤累积。
-- 查看课题：说“看看进度”；单说“继续”恢复当前步骤，不自动跑完整课题。
+- 查看已在讨论的课题：说“看看进度”；说“继续”时沿用当前课题并恢复当前步骤。新会话可直接指明课题名或进度文件。
+- 阅读课题文件：说“打开课题总览”。wfh 根据现有记录生成本地 `课题总览.xlsx`，其中可切换进度总览、研究方案、步骤与产出、研究决定。wfh 保存课题记录后同步更新同名文件，下次打开即可查看。
 - 限定本轮范围：例如“先只分析 A，不读取或处理 B”。这个限制会随步骤交接，完成 A 也不会把原定 A、B 两组的整步记为完成。
 
 AI 可以提供有依据的候选与推荐；AI 建议、作者已确认和证据已支持分别记录。原始实验、作者自评及必要确认由研究者提供。
 
-独立请求直接交付结果。设计讨论确认后给出研究决策记录、按需术语 / 重要方法决定和必要进度；研究方案由高级 `/wfh-spec` 单独整理。普通用户通过 `/wfh` 明确说要生成或整理方案时，系统会自动衔接，无需学习高级命令；仅讨论或回答“确认”不会触发生成。原有 BRIEF.md、decisions/LEDGER.md、FLOW.md 等路径及兼容字段保留，文档内增加中文阅读说明；长期课题日常主要查看进度，已有记录继续可用。
+独立请求直接交付结果。课题日常查看以 Excel 为入口，Markdown 供 wfh 读取与维护。通过 `/wfh` 明确要求生成或整理研究方案时，确认研究决定后会自动衔接；仅确认讨论则保存讨论结果。现有课题可直接按需生成总览。
 
 也可以直接说“看看进度”“只准备接手说明，先别执行”“先演示，不写文件”“恢复上次等待的工作”或“只验收，不补做”。系统保留各自的操作边界；普通用户无需学习高级命令和参数。
 
@@ -87,7 +98,7 @@ FLOW.md（进度文件）、BRIEF.md（研究方案）、TERMS.md（术语说明
 - [逐技能审查与本轮修复](docs/SKILLS-AUDIT.md) 记录九个技能的保留、升级和精简结论，以及离线验证范围。
 - [设计历史](wfh-research/SPEC.md) 和旧 [可用性审计](docs/UX-AUDIT.md) 保留历史结论，现行行为以技能与共享协议为准。
 - [索引工具](wfh-research/scripts/refresh_index.py)、[融合检查](wfh-research/evals/check_contracts.py) 与 [评估工具回归](wfh-research/evals/test_eval_tools.py) 供维护者使用；ARS 根由可靠来源显式传入。[协议场景](wfh-research/evals/evals.json) 是待演练的行为案例；文档或词汇检查通过不代表真实会话行为已验收。
-- ARS 源码兼容基线为 3.24.2，读取源码、模拟调用与宿主真实运行分别记录。专业检查留在 ARS，wfh 核对实际交付和报告，不颁发其通过结论。
+- [ARS 能力索引](wfh-research/references/skills_index.md)注明生成时使用的版本。专业检查由 ARS 执行，wfh 核对实际交付和报告。
 - 默认入口、七个高级入口、一个内部共享包共九个技能目录；本仓库不含 ARS 生产代码，不修改其安装目录。
 - CC-BY-NC-4.0，© wanfuhao-art，见 [LICENSE](LICENSE)。盘问及步骤组织参考 mattpocock-skills，未包含其代码。
 </details>

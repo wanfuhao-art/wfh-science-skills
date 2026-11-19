@@ -10,7 +10,7 @@ import sys
 from urllib.parse import quote
 
 WFH_SUPPORT = {
-    'wfh': ('dispatch_protocol.md', 'user_output_protocol.md', 'ars_intent_map.md'),
+    'wfh': ('dispatch_protocol.md', 'user_output_protocol.md', 'overview_protocol.md', 'ars_intent_map.md'),
     'wfh-grill': ('grilling_protocol.md', 'decision_classes.md', 'terms_template.md',
                   'mdr_template.md', 'reopen_template.md'),
     'wfh-spec': ('spec_template.md', 'ars_handoff_protocol.md'),

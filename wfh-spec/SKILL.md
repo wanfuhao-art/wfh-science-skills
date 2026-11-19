@@ -1,18 +1,18 @@
 ---
 name: wfh-spec
-description: "高级入口：把已确认的研究决定整理成研究方案，保留未决信息，不重复访谈。"
+description: "将已有研究决定整理为正式方案或标明待确认的草稿。"
 disable-model-invocation: true
 ---
 
 # 整理研究方案
 
-先读 [研究者界面](../wfh-research/references/user_output_protocol.md)。本高级入口负责单独整理、更新已有研究方案，独立于 `/wfh-grill`。默认 `/wfh` 收到明确的方案生成请求时，可按 [动作分派](../wfh-research/references/dispatch_protocol.md) §3.1 通过 Read 复用本实现，用户无需输入本命令。自动整理与手动整理使用同一模板、确认规则和原有路径。
+先读 [研究者界面](../wfh-research/references/user_output_protocol.md)。根据明确请求选择草稿或正式方案，两者共用 [方案模板](../wfh-research/references/spec_template.md)。
 
 ## 判断与读取
 
 - 先识别是否明确请求草稿，再定位来源记录；唯一课题自动选择，多个只问课题。正式方案无已确认记录时请作者先确认研究内容；显式草稿可复用有来源的未确认讨论，不先要求研究确认，缺值保留未决。
 - 读已有决定、术语、重要方法记录和已有方案；不凭聊天记忆伪造确认。
-- 合成时读 [方案模板](../wfh-research/references/spec_template.md) §1–2、§4；落盘才读 §3 骨架，更新已有方案补读 §6；需要填好的样例时读 [方案示例](../wfh-research/references/spec_examples.md)。
+- 合成时读方案模板 §1–2、§4；落盘才读 §3 骨架，更新已有方案补读 §6；需要样例时读 [方案示例](../wfh-research/references/spec_examples.md)。
 - 核对确认语义才读 [盘问协议](../wfh-research/references/grilling_protocol.md) §7.3、§8；同步进度时读 [进度细节](../wfh-research/references/flow_details.md) §8.5。
 
 ## 动作与输出
@@ -21,7 +21,7 @@ disable-model-invocation: true
 2. 按模板保留问题、主张、证据、验证方式和适用学科扩展；研究评分保留原始来源。ARS 所需字段按本次模式读取，不把四字段和 FINER 设成所有研究的统一门槛；决策语义按实际名称 / decision_key 定位。
 3. 展示方案摘要、来源、未决和冲突；仅有已确认内容的组织与搬运时沿用原确认，不重复设置确认门。正式方案出现新增或改变含义的合成说法、冲突或新研究取舍时，请作者确认相应内容后再落盘；显式草稿只整理已有说法，未确认与冲突保留原状态，不替作者裁决。
 4. 在授权范围增量写 BRIEF.md（研究方案），保留用户手改与修订历史；按进度协议同步阶段及下一步。草稿不将阶段 1–2 标完成、不放行生产；已有正式方案时先在对话交付草稿，明确要求另存时使用独立草稿文件，不以未确认内容覆盖正式方案。
-5. 只有确实交给生产扩展时才读 [交接协议](../wfh-research/references/ars_handoff_protocol.md)；本入口不实际调用生产技能。
+5. 正式方案和进度保存成功后，按 [课题总览](../wfh-research/references/overview_protocol.md) 同步。正式交接由后续生产步骤处理。
 
 ## 边界
 

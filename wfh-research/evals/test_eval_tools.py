@@ -3,6 +3,8 @@
 import importlib.util
 import json
 from pathlib import Path
+import runpy
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -132,6 +134,55 @@ class OutputChecks(unittest.TestCase):
         self.assertIn('BRIEF.md', row['files_without_chinese_explanation'])
         self.reply(1, 'BRIEF.md（研究方案）\n')
         self.assertTrue(outputs.check(self.root)[0]['lexical_passed'])
+
+
+class ReportRenderingChecks(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix='wfh-reports-')
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        source = SCRIPT.with_name('render_eval_reports.py')
+        self.renderer = runpy.run_path(str(source))
+        self.script = self.root / 'wfh-research/evals/render_eval_reports.py'
+        self.script.parent.mkdir(parents=True)
+        shutil.copyfile(source, self.script)
+        self.template = self.root / self.renderer['TEMPLATE']
+        self.template.parent.mkdir(parents=True)
+        source_root = source.parents[2]
+        shutil.copyfile(source_root / self.renderer['TEMPLATE'], self.template)
+        self.pages = [self.root / 'docs' / name for name in self.renderer['REPORTS']]
+        for page in self.pages:
+            shutil.copyfile(source_root / 'docs' / page.name, page)
+
+    def render(self, *args):
+        return subprocess.run([sys.executable, '-I', str(self.script), *args],
+                              capture_output=True, text=True, check=False)
+
+    def test_template_drift_renders_both_without_changing_evidence(self):
+        before = {page: page.read_bytes() for page in self.pages}
+        self.template.write_text(self.template.read_text().replace('评估视图', '评估视图测试'))
+        result = self.render('--check')
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual({page: page.read_bytes() for page in self.pages}, before)
+        result = self.render()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for page, original in before.items():
+            self.assertIn(page.name, result.stdout)
+            new = page.read_text()
+            self.assertEqual(new, original.decode('utf-8').replace('评估视图', '评估视图测试'))
+            self.assertIn('评估视图测试', new)
+        self.assertEqual(self.render('--check').returncode, 0)
+
+    def test_corrupt_archive_stops_before_updating_either_report(self):
+        self.template.write_text(self.template.read_text().replace('评估视图', '评估视图测试'))
+        pattern = self.renderer['EMBEDDED']
+        damaged = self.pages[-1]
+        damaged.write_text(pattern.sub('    const EMBEDDED_DATA = {"runs": []};', damaged.read_text()))
+        before = {page: page.read_bytes() for page in self.pages}
+        result = self.render()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(damaged.name, result.stderr)
+        self.assertEqual({page: page.read_bytes() for page in self.pages}, before)
 
 
 if __name__ == '__main__':

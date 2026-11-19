@@ -25,7 +25,8 @@
 | 写作 | `academic-paper`: full / plan / outline-only / abstract-only / lit-review | 稿、提纲或摘要；缺文献先补所缺 |
 | 审稿 | `academic-paper-reviewer`: full / quick / methodology-focus / guided / re-review | 评估报告；评估不是录用证明，不改稿 |
 | 改稿 | `academic-paper`: revision / revision-coach / rebuttal-audit | 改稿、回应路线或覆盖性核对；不默默扩大范围 |
-| 格式与投稿材料 | `academic-paper`: format-convert / citation-check / disclosure | 格式产物、引用报告或 AI 使用声明；格式通过不等于文献存在或支撑关系已验证 |
+| 引用审计 | `academic-paper`: citation-check | 引用审计报告，按 [交接协议 §3.2](ars_handoff_protocol.md#32-引用审计) 核对检查范围和修改权限 |
+| 格式与投稿材料 | `academic-paper`: format-convert / disclosure | 格式产物或 AI 使用声明 |
 | 全流程 | `academic-pipeline`（仅用户明确要求时） | 全链；会改变逐步流程，使用前说明 |
 
 规则：

@@ -11,16 +11,17 @@ user-invocable: false
 
 | 动作发生时 | 读取 |
 |---|---|
-| 任一用户回复 | [研究者界面](references/user_output_protocol.md) |
-| 失败回复 | [失败翻译](references/failure_translation.md)，只在失败时读 |
-| 默认开始／推进／验收 | [动作分派](references/dispatch_protocol.md) |
+| 科研流程回复 | [研究者界面](references/user_output_protocol.md) |
+| 失败回复 | [失败翻译](references/failure_translation.md) |
+| 判断规模、课题定位或跨阶段衔接 | [动作分派](references/dispatch_protocol.md) |
 | 咨询能力 | [分流协议](references/routing_protocol.md)、[生成索引](references/skills_index.md) |
-| 研究设计 | [盘问协议](references/grilling_protocol.md) §1–9、[决定分类](references/decision_classes.md)；排轮读 [盘问树](references/grilling_tree.md)，收尾读 [盘问自检](references/grilling_failures.md) |
+| 研究设计 | [盘问协议](references/grilling_protocol.md) 的适用分支、[决定分类](references/decision_classes.md)；排轮读 [盘问树](references/grilling_tree.md)，收尾读 [盘问自检](references/grilling_failures.md) |
 | 写研究方案 | [方案模板](references/spec_template.md) §1–4 |
 | 安排步骤 | [步骤规则](references/tickets_template.md) §2–6；写具体类型时读 [类型模板](references/tickets_types.md)，需要样例读 [任务样例](references/tickets_examples.md) |
 | 查进度／准备／验收 | [状态协议](references/state_protocol.md) §1–4／§5／§6 |
 | 整稿或终稿验收 | [交付检查](references/integrity_selfcheck.md)，只在 `integrate` 或最终稿时读，核对 ARS 实际检查记录 |
 | 更新进度布局 | [进度模板](references/flow_template.md)；写完整模板或对接时读 [进度细节](references/flow_details.md) |
+| 发布课题记录或明确要求打开总览 | [课题总览](references/overview_protocol.md) |
 | 执行步骤与接续 | [执行协议](references/execution_protocol.md)（每个步骤一个新子代理） |
 | 选择研究生产能力 | [意图映射](references/ars_intent_map.md) |
 | 调用生产或核验其结果 | [交接协议](references/ars_handoff_protocol.md) 对应来源分支；内部链读 [内部链](references/ars_internal_chain.md) |

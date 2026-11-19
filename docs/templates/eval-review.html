@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<!-- 评估报告由 render_eval_reports.py 生成。查看器源文件为 docs/templates/eval-review.html。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>@@REPORT_TITLE@@</title>
+  <style>
+    :root {
+      --bg: #f4f7f7;
+      --surface: #ffffff;
+      --border: #d6e1e2;
+      --text: #172e35;
+      --text-muted: #53676d;
+      --accent: #14635e;
+      --accent-hover: #104c48;
+      --green: #24674c;
+      --green-bg: #eef2e8;
+      --red: #9a352f;
+      --red-bg: #fceaea;
+      --header-bg: #18343c;
+      --header-text: #f3faf9;
+      --radius: 6px;
+      --font: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      gap: 1rem;
+    }
+    .header h1 {
+      font-family: var(--font);
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+    .header .instructions {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-top: 0.25rem;
+    }
+    .header .progress {
+      font-size: 0.875rem;
+      opacity: 0.8;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    /* ---- Main content ---- */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      flex-shrink: 0;
+    }
+    .section-header {
+      font-family: var(--font);
+      padding: 0.75rem 1rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .section-body {
+      padding: 1rem;
+    }
+
+    /* ---- Config badge ---- */
+    .config-badge {
+      display: inline-block;
+      padding: 0.2rem 0.625rem;
+      border-radius: 9999px;
+      font-family: var(--font);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-left: 0.75rem;
+      vertical-align: middle;
+    }
+    .config-badge.config-primary {
+      background: rgba(33, 150, 243, 0.12);
+      color: #1976d2;
+    }
+    .config-badge.config-baseline {
+      background: rgba(255, 193, 7, 0.15);
+      color: #f57f17;
+    }
+
+    /* ---- Prompt ---- */
+    .prompt-text {
+      white-space: pre-wrap;
+      font-size: 0.9375rem;
+      line-height: 1.6;
+    }
+
+    /* ---- Outputs ---- */
+    .output-file {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .output-file + .output-file {
+      margin-top: 1rem;
+    }
+    .output-file-header {
+      padding: 0.5rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .output-file-header .dl-btn {
+      font-size: 0.7rem;
+      color: var(--accent);
+      text-decoration: none;
+      cursor: pointer;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+    .output-file-header .dl-btn:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+    .output-file-content {
+      padding: 0.75rem;
+      overflow-x: auto;
+    }
+    .output-file-content pre {
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: 'SF Mono', SFMono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
+    }
+    .output-file-content img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 4px;
+    }
+    .output-file-content iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+    }
+    .output-file-content table {
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      width: 100%;
+    }
+    .output-file-content table td,
+    .output-file-content table th {
+      border: 1px solid var(--border);
+      padding: 0.375rem 0.5rem;
+      text-align: left;
+    }
+    .output-file-content table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+    .empty-state {
+      color: var(--text-muted);
+      font-style: italic;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* ---- Feedback ---- */
+    .prev-feedback {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 0.625rem 0.75rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+    .prev-feedback-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 0.25rem;
+      color: var(--text-muted);
+    }
+    .feedback-textarea {
+      width: 100%;
+      min-height: 100px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      resize: vertical;
+      color: var(--text);
+    }
+    .feedback-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+    .feedback-status {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+      min-height: 1.1em;
+    }
+
+    /* ---- Grades (collapsible) ---- */
+    .grades-toggle {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+    }
+    .grades-toggle:hover {
+      color: var(--accent);
+    }
+    .grades-toggle .arrow {
+      margin-right: 0.5rem;
+      transition: transform 0.15s;
+      font-size: 0.75rem;
+    }
+    .grades-toggle .arrow.open {
+      transform: rotate(90deg);
+    }
+    .grades-content {
+      display: none;
+      margin-top: 0.75rem;
+    }
+    .grades-content.open {
+      display: block;
+    }
+    .grades-summary {
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grade-badge {
+      display: inline-block;
+      padding: 0.125rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .grade-pass { background: var(--green-bg); color: var(--green); }
+    .grade-fail { background: var(--red-bg); color: var(--red); }
+    .assertion-list {
+      list-style: none;
+    }
+    .assertion-item {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8125rem;
+    }
+    .assertion-item:last-child { border-bottom: none; }
+    .assertion-status {
+      font-weight: 600;
+      margin-right: 0.5rem;
+    }
+    .assertion-status.pass { color: var(--green); }
+    .assertion-status.fail { color: var(--red); }
+    .assertion-evidence {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+      padding-left: 1.5rem;
+    }
+
+    /* ---- View tabs ---- */
+    .view-tabs {
+      display: flex;
+      gap: 0;
+      padding: 0 2rem;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      font-family: var(--font);
+      padding: 0.625rem 1.25rem;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+
+    /* ---- Benchmark view ---- */
+    .benchmark-view {
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      flex: 1;
+    }
+    .benchmark-table {
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.8125rem;
+      width: 100%;
+      margin-bottom: 1.5rem;
+    }
+    .benchmark-table th, .benchmark-table td {
+      padding: 0.625rem 0.75rem;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+    .benchmark-table th {
+      font-family: var(--font);
+      background: var(--header-bg);
+      color: var(--header-text);
+      font-weight: 500;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .benchmark-table tr:hover { background: var(--bg); }
+    .benchmark-table tr.benchmark-row-with { background: rgba(33, 150, 243, 0.06); }
+    .benchmark-table tr.benchmark-row-without { background: rgba(255, 193, 7, 0.06); }
+    .benchmark-table tr.benchmark-row-with:hover { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-without:hover { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-table tr.benchmark-row-avg { font-weight: 600; border-top: 2px solid var(--border); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-with { background: rgba(33, 150, 243, 0.12); }
+    .benchmark-table tr.benchmark-row-avg.benchmark-row-without { background: rgba(255, 193, 7, 0.12); }
+    .benchmark-delta-positive { color: var(--green); font-weight: 600; }
+    .benchmark-delta-negative { color: var(--red); font-weight: 600; }
+    .benchmark-notes {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+    .benchmark-notes h3 {
+      font-family: var(--font);
+      font-size: 0.875rem;
+      margin-bottom: 0.75rem;
+    }
+    .benchmark-notes ul {
+      list-style: disc;
+      padding-left: 1.25rem;
+    }
+    .benchmark-notes li {
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      margin-bottom: 0.375rem;
+    }
+    .benchmark-empty {
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
+      padding: 3rem;
+    }
+
+    /* ---- Navigation ---- */
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+    .nav-btn {
+      font-family: var(--font);
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: all 0.15s;
+    }
+    .nav-btn:hover:not(:disabled) {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .done-btn {
+      font-family: var(--font);
+      padding: 0.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .done-btn:hover {
+      background: var(--bg);
+      border-color: var(--text-muted);
+    }
+    .done-btn.ready {
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .done-btn.ready:hover {
+      background: var(--accent-hover);
+    }
+    .done-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    /* ---- Done overlay ---- */
+    .done-card::backdrop {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .done-card {
+      margin: auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: min(500px, calc(100vw - 2rem));
+    }
+    .done-card h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    .done-card p {
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+    .done-card .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+    .done-card button {
+      padding: 0.5rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.875rem;
+    }
+    .done-card button:hover {
+      background: var(--bg);
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    button, textarea { font-family: var(--font); }
+    button.grades-toggle { background: transparent; border: 0; color: inherit; }
+    .benchmark-title { margin-bottom: 0.7rem; }
+    .benchmark-context { color: var(--text-muted); margin-bottom: 1rem; }
+    .benchmark-case { margin: 1rem 0 0.5rem; }
+    .benchmark-notes { margin: 0 0 1.25rem; }
+    .table-scroll { overflow-x: auto; }
+    .output-file-header span, .prompt-text, .assertion-evidence, td { overflow-wrap: anywhere; }
+    .output-file-content pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+    @media (max-width: 640px) {
+      .header, .main, .view-tabs, .benchmark-view { padding: 0.9rem; }
+      .header h1 { font-size: 1.05rem; }
+      .header { align-items: flex-start; }
+      .nav { padding: 0.7rem 0.9rem; gap: 0.5rem; }
+      .nav-btn, .done-btn { padding: 0.55rem 0.65rem; font-size: 0.8rem; }
+      .section-body { padding: 0.75rem; }
+      .benchmark-table { min-width: 22rem; }
+    }
+  </style>
+</head>
+<body data-unmeasured="@@UNMEASURED_METRICS@@">
+  <div id="app">
+    <header class="header">
+      <div>
+        <h1 id="skill-name">wfh · 技能评估</h1>
+        <p class="instructions" id="instructions">查看输出与评判依据。</p>
+      </div>
+      <div class="progress" id="progress" aria-live="polite"></div>
+    </header>
+
+    <!-- View tabs (only shown when benchmark data exists) -->
+    <nav class="view-tabs" id="view-tabs" aria-label="评估视图" style="display:none;">
+      <button class="view-tab active" onclick="switchView('outputs')" data-view="outputs" aria-pressed="true" aria-controls="panel-outputs">逐份查看</button>
+      <button class="view-tab" onclick="switchView('benchmark')" data-view="benchmark" aria-pressed="false" aria-controls="panel-benchmark">评估汇总</button>
+    </nav>
+
+    <!-- Outputs panel (qualitative review) -->
+    <div class="view-panel active" id="panel-outputs">
+    <main class="main">
+      <!-- Prompt -->
+      <div class="section">
+        <h2 class="section-header">场景 <span class="config-badge" id="config-badge" style="display:none;"></span></h2>
+        <div class="section-body">
+          <div class="prompt-text" id="prompt-text"></div>
+        </div>
+      </div>
+
+      <!-- Outputs -->
+      <div class="section">
+        <h2 class="section-header">实际输出</h2>
+        <div class="section-body" id="outputs-body">
+          <div class="empty-state">没有保存的输出。</div>
+        </div>
+      </div>
+
+      <!-- Previous Output (collapsible) -->
+      <div class="section" id="prev-outputs-section" style="display:none;">
+        <div class="section-header">
+          <button class="grades-toggle" id="prev-outputs-toggle" aria-expanded="false" aria-controls="prev-outputs-content" onclick="toggleSection('prev-outputs')">
+            <span class="arrow" id="prev-outputs-arrow">&#9654;</span>
+            上一轮输出
+          </button>
+        </div>
+        <div class="grades-content" id="prev-outputs-content"></div>
+      </div>
+
+      <!-- Grades (collapsible) -->
+      <div class="section" id="grades-section" style="display:none;">
+        <div class="section-header">
+          <button class="grades-toggle" id="grades-toggle" aria-expanded="false" aria-controls="grades-content" onclick="toggleSection('grades')">
+            <span class="arrow" id="grades-arrow">&#9654;</span>
+            断言核对
+          </button>
+        </div>
+        <div class="grades-content" id="grades-content"></div>
+      </div>
+
+      <!-- Feedback -->
+      <div class="section">
+        <h2 class="section-header"><label for="feedback">评阅意见</label></h2>
+        <div class="section-body">
+          <textarea
+            class="feedback-textarea"
+            id="feedback" disabled
+            placeholder="记录具体问题、证据位置或修改建议"
+          ></textarea>
+          <div class="feedback-status" id="feedback-status" role="status"></div>
+          <div class="prev-feedback" id="prev-feedback" style="display:none;">
+            <div class="prev-feedback-label">上一轮意见</div>
+            <div id="prev-feedback-text"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <nav class="nav" id="outputs-nav" aria-label="输出导航">
+      <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>&#8592; 上一份</button>
+      <button class="done-btn" id="done-btn" onclick="showDoneDialog()" disabled>导出意见</button>
+      <button class="nav-btn" id="next-btn" onclick="navigate(1)" disabled>下一份 &#8594;</button>
+    </nav>
+    </div><!-- end panel-outputs -->
+
+    <!-- Benchmark panel (quantitative stats) -->
+    <main class="view-panel" id="panel-benchmark">
+      <div class="benchmark-view" id="benchmark-content">
+        <div class="benchmark-empty">没有评估汇总。</div>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="done-card" id="done-dialog" aria-labelledby="done-title">
+    <h2 id="done-title">评阅意见</h2>
+    <p id="done-message"></p>
+    <form method="dialog" class="btn-row">
+      <button>确定</button>
+    </form>
+  </dialog>
+
+  <script>
+    // Archive data retained by render_eval_reports.py.
+    const EMBEDDED_DATA = @@ARCHIVE_DATA@@;
+
+    const runs = EMBEDDED_DATA.runs;
+    const feedbackMap = new Map();
+    const visitedRuns = new Set();
+    let currentIndex = 0;
+    let hasFeedbackServer = false;
+    let saveTimeout;
+    let saveQueue = Promise.resolve();
+    let submitting = false;
+    let draftKey;
+
+    async function init() {
+      const title = document.getElementById("skill-name");
+      title.textContent = document.title;
+      const instructions = document.getElementById("instructions");
+      const textarea = document.getElementById("feedback");
+      if (!runs.length) {
+        instructions.textContent = "这份评估没有保存的运行记录。";
+        textarea.disabled = true;
+        return;
+      }
+
+      // Local files never contact the feedback API. For served reports, a valid
+      // response distinguishes the review server from an ordinary static host.
+      if (location.protocol !== "file:") {
+        try {
+          const response = await fetch("/api/feedback", { signal: AbortSignal.timeout(2000) });
+          if (response.ok) {
+            const data = await response.json();
+            hasFeedbackServer = Array.isArray(data.reviews);
+            const hasPrevious = Object.keys(EMBEDDED_DATA.previous_feedback || {}).length ||
+              Object.keys(EMBEDDED_DATA.previous_outputs || {}).length;
+            if (hasFeedbackServer && !hasPrevious) {
+              const ids = new Set(runs.map(run => run.id));
+              for (const review of data.reviews) {
+                if (ids.has(review.run_id) && typeof review.feedback === "string") {
+                  feedbackMap.set(review.run_id, review.feedback);
+                }
+              }
+            }
+          }
+        } catch {
+          // Keep the saved report readable when the feedback server is unavailable.
+        }
+      }
+
+      const startIndex = hasFeedbackServer ? 0 : restoreOfflineDraft();
+      instructions.textContent = hasFeedbackServer
+        ? "逐份查看输出与断言，填写后保存评阅意见。"
+        : "逐份查看输出与断言。评阅意见保存在当前标签页，可下载 JSON。";
+      textarea.disabled = false;
+      showRun(startIndex);
+      textarea.addEventListener("input", captureFeedback);
+    }
+
+    // ---- Navigation ----
+    function navigate(delta) {
+      const newIndex = currentIndex + delta;
+      if (newIndex >= 0 && newIndex < runs.length) {
+        showRun(newIndex);
+      }
+    }
+
+    function updateNavButtons() {
+      document.getElementById("prev-btn").disabled = currentIndex === 0;
+      document.getElementById("next-btn").disabled =
+        currentIndex === runs.length - 1;
+    }
+
+    // ---- Show a run ----
+    function showRun(index) {
+      currentIndex = index;
+      const run = runs[index];
+
+      // Progress
+      document.getElementById("progress").textContent =
+        `${index + 1} / ${runs.length}`;
+
+      // Prompt
+      document.getElementById("prompt-text").textContent = run.prompt;
+
+      // Config badge
+      const badge = document.getElementById("config-badge");
+      const configMatch = run.id.match(/(with_skill|without_skill|new_skill|old_skill)/);
+      if (configMatch) {
+        const config = configMatch[1];
+        const isBaseline = config === "without_skill" || config === "old_skill";
+        badge.textContent = configLabel(config);
+        badge.className = "config-badge " + (isBaseline ? "config-baseline" : "config-primary");
+        badge.style.display = "inline-block";
+      } else {
+        badge.style.display = "none";
+      }
+
+      // Outputs
+      renderOutputs(run);
+
+      // Previous outputs
+      renderPrevOutputs(run);
+
+      // Grades
+      renderGrades(run);
+
+      // Previous feedback
+      const prevFb = (EMBEDDED_DATA.previous_feedback || {})[run.id];
+      const prevEl = document.getElementById("prev-feedback");
+      if (prevFb) {
+        document.getElementById("prev-feedback-text").textContent = prevFb;
+        prevEl.style.display = "block";
+      } else {
+        prevEl.style.display = "none";
+      }
+
+      // Feedback
+      document.getElementById("feedback").value = feedbackMap.get(run.id) || "";
+      document.getElementById("feedback-status").textContent = "";
+
+      updateNavButtons();
+
+      visitedRuns.add(run.id);
+      if (!hasFeedbackServer) saveOfflineDraft();
+      updateDoneButton();
+
+      // Scroll main content to top
+      document.querySelector(".main").scrollTop = 0;
+    }
+
+    function renderFileList(container, files) {
+      container.replaceChildren();
+      if (!files.length) {
+        const message = document.createElement("p");
+        message.className = "empty-state";
+        message.textContent = "没有保存的输出。";
+        container.appendChild(message);
+        return;
+      }
+
+      for (const file of files) {
+        const card = document.createElement("div");
+        card.className = "output-file";
+        const header = document.createElement("div");
+        header.className = "output-file-header";
+        const name = document.createElement("span");
+        name.textContent = file.name;
+        header.appendChild(name);
+
+        const uri = getDownloadUri(file);
+        if (uri) {
+          const download = document.createElement("a");
+          download.className = "dl-btn";
+          download.textContent = "下载原文件";
+          download.download = file.name;
+          download.href = uri;
+          header.appendChild(download);
+        }
+        card.appendChild(header);
+        container.appendChild(card);
+
+        if (file.type === "binary") continue;
+        const content = document.createElement("div");
+        content.className = "output-file-content";
+        card.appendChild(content);
+
+        if (file.type === "text" || file.type === "error") {
+          const pre = document.createElement("pre");
+          pre.textContent = file.content;
+          if (file.type === "error") pre.style.color = "var(--red)";
+          content.appendChild(pre);
+        } else if (file.type === "image") {
+          const image = document.createElement("img");
+          image.src = file.data_uri;
+          image.alt = file.name;
+          content.appendChild(image);
+        } else if (file.type === "pdf") {
+          const frame = document.createElement("iframe");
+          frame.src = file.data_uri;
+          frame.title = file.name;
+          content.appendChild(frame);
+        } else if (file.type === "xlsx") {
+          renderXlsx(content, file.data_b64);
+        }
+      }
+    }
+
+    function renderOutputs(run) {
+      renderFileList(document.getElementById("outputs-body"), run.outputs || []);
+    }
+
+    // ---- XLSX rendering via SheetJS ----
+    let xlsxLibrary;
+    function loadXlsx() {
+      if (window.XLSX) return Promise.resolve(window.XLSX);
+      if (!xlsxLibrary) {
+        xlsxLibrary = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+          script.integrity = "sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT";
+          script.crossOrigin = "anonymous";
+          script.onload = () => resolve(window.XLSX);
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+      return xlsxLibrary;
+    }
+
+    async function renderXlsx(container, b64Data) {
+      container.textContent = "正在加载表格预览…";
+      try {
+        const xlsx = await loadXlsx();
+        container.replaceChildren();
+        const raw = Uint8Array.from(atob(b64Data), c => c.charCodeAt(0));
+        const wb = xlsx.read(raw, { type: "array" });
+
+        for (let i = 0; i < wb.SheetNames.length; i++) {
+          const sheetName = wb.SheetNames[i];
+          const ws = wb.Sheets[sheetName];
+
+          if (wb.SheetNames.length > 1) {
+            const sheetLabel = document.createElement("div");
+            sheetLabel.style.cssText =
+              "font-weight:600; font-size:0.8rem; color:#b0aea5; margin-top:0.5rem; margin-bottom:0.25rem;";
+            sheetLabel.textContent = "工作表 · " + sheetName;
+            container.appendChild(sheetLabel);
+          }
+
+          const htmlStr = xlsx.utils.sheet_to_html(ws, { editable: false });
+          const wrapper = document.createElement("div");
+          wrapper.innerHTML = htmlStr;
+          container.appendChild(wrapper);
+        }
+      } catch {
+        container.textContent = "当前无法预览，请下载原文件。";
+      }
+    }
+
+    // ---- Grades ----
+    function renderGrades(run) {
+      const section = document.getElementById("grades-section");
+      const content = document.getElementById("grades-content");
+
+      if (!run.grading) {
+        section.style.display = "none";
+        return;
+      }
+
+      const grading = run.grading;
+      section.style.display = "block";
+      // Reset to collapsed
+      toggleSection("grades", false);
+
+      const summary = grading.summary || {};
+      const expectations = grading.expectations || [];
+
+      let html = '<div style="padding: 1rem;">';
+
+      // Summary line
+      const passRate = summary.pass_rate != null
+        ? Math.round(summary.pass_rate * 100) + "%"
+        : "?";
+      const badgeClass = summary.pass_rate >= 0.8 ? "grade-pass" : summary.pass_rate >= 0.5 ? "" : "grade-fail";
+      html += '<div class="grades-summary">';
+      html += '<span class="grade-badge ' + badgeClass + '">' + passRate + '</span>';
+      html += '<span>' + '通过 ' + formatCount(summary.passed) + ' 项 · 未通过 ' + formatCount(summary.failed) + ' 项 · 共 ' + formatCount(summary.total) + ' 项' + '</span>';
+      html += '</div>';
+
+      // Assertions list
+      html += '<ul class="assertion-list">';
+      for (const exp of expectations) {
+        const statusClass = exp.passed ? "pass" : "fail";
+        const statusIcon = exp.passed ? "\u2713" : "\u2717";
+        html += '<li class="assertion-item">';
+        html += '<span class="assertion-status ' + statusClass + '">' + statusIcon + '</span>';
+        html += '<span>' + escapeHtml(exp.text) + '</span>';
+        if (exp.evidence) {
+          html += '<div class="assertion-evidence">' + escapeHtml(exp.evidence) + '</div>';
+        }
+        html += '</li>';
+      }
+      html += '</ul>';
+
+      html += '</div>';
+      content.innerHTML = html;
+    }
+
+    function toggleSection(name, force) {
+      const content = document.getElementById(name + "-content");
+      const open = content.classList.toggle("open", force === undefined ? !content.classList.contains("open") : force);
+      document.getElementById(name + "-arrow").classList.toggle("open", open);
+      document.getElementById(name + "-toggle").setAttribute("aria-expanded", String(open));
+    }
+
+    function renderPrevOutputs(run) {
+      const section = document.getElementById("prev-outputs-section");
+      const content = document.getElementById("prev-outputs-content");
+      const files = (EMBEDDED_DATA.previous_outputs || {})[run.id] || [];
+      section.style.display = files.length ? "block" : "none";
+      toggleSection("prev-outputs", false);
+      if (files.length) renderFileList(content, files);
+    }
+
+    function restoreOfflineDraft() {
+      // Bind the draft to this archived report, even if another report later
+      // replaces the file at the same URL.
+      const archive = JSON.stringify(EMBEDDED_DATA);
+      let checksum = 2166136261;
+      for (let index = 0; index < archive.length; index += 1) {
+        checksum = Math.imul(checksum ^ archive.charCodeAt(index), 16777619);
+      }
+      draftKey = "wfh-review:" + location.pathname + ":" + (checksum >>> 0).toString(16);
+      try {
+        const draft = JSON.parse(sessionStorage.getItem(draftKey));
+        if (!Array.isArray(draft?.reviews) || !Array.isArray(draft?.visited)) return 0;
+        const ids = new Set(runs.map(run => run.id));
+        for (const entry of draft.reviews) {
+          if (Array.isArray(entry) && ids.has(entry[0]) && typeof entry[1] === "string") {
+            feedbackMap.set(entry[0], entry[1]);
+          }
+        }
+        for (const id of draft.visited) {
+          if (ids.has(id)) visitedRuns.add(id);
+        }
+        return Math.max(0, runs.findIndex(run => run.id === draft.current));
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveOfflineDraft() {
+      if (draftKey) {
+        try {
+          sessionStorage.setItem(draftKey, JSON.stringify({
+            current: runs[currentIndex].id,
+            visited: [...visitedRuns],
+            reviews: [...feedbackMap],
+          }));
+          return true;
+        } catch {
+          draftKey = undefined;
+          document.getElementById("instructions").textContent =
+            "逐份查看输出与断言。当前浏览器仅在页面打开时暂存意见，可下载 JSON。";
+        }
+      }
+      return false;
+    }
+
+    function captureFeedback() {
+      const runId = runs[currentIndex].id;
+      const text = document.getElementById("feedback").value;
+      const notice = document.getElementById("feedback-status");
+      if (text.trim()) feedbackMap.set(runId, text);
+      else feedbackMap.delete(runId);
+
+      clearTimeout(saveTimeout);
+      if (!hasFeedbackServer) {
+        notice.textContent = saveOfflineDraft() ? "已保存在当前标签页。" : "已在本页暂存。";
+        return;
+      }
+
+      notice.textContent = "等待保存…";
+      saveTimeout = setTimeout(async () => {
+        let message;
+        try {
+          await postFeedback(buildFeedback(false));
+          message = "已保存。";
+        } catch {
+          message = "未能保存到服务器，仍可下载意见。";
+        }
+        if (runs[currentIndex].id === runId && document.getElementById("feedback").value === text) {
+          notice.textContent = message;
+        }
+      }, 800);
+    }
+
+    function buildFeedback(complete) {
+      const timestamp = new Date().toISOString();
+      const included = complete ? runs : runs.filter(run => visitedRuns.has(run.id) || feedbackMap.has(run.id));
+      const reviews = included.map(run => ({
+        run_id: run.id,
+        feedback: feedbackMap.get(run.id) || "",
+        timestamp,
+      }));
+      return { reviews, status: complete ? "complete" : "in_progress" };
+    }
+
+    function postFeedback(payload) {
+      const request = saveQueue.catch(() => {}).then(async () => {
+        const response = await fetch("/api/feedback", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!response.ok) throw new Error("Feedback save failed");
+      });
+      saveQueue = request;
+      return request;
+    }
+
+    function updateDoneButton() {
+      const button = document.getElementById("done-btn");
+      const allVisited = visitedRuns.size === runs.length;
+      button.disabled = submitting;
+      button.classList.toggle("ready", allVisited);
+      button.textContent = hasFeedbackServer
+        ? (allVisited ? "提交全部评阅" : "保存已查看意见")
+        : "下载意见";
+    }
+
+    function downloadFeedback(payload) {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "feedback.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function showDoneDialog() {
+      if (submitting) return;
+      clearTimeout(saveTimeout);
+      const complete = visitedRuns.size === runs.length;
+      const payload = buildFeedback(complete);
+      const textarea = document.getElementById("feedback");
+      const message = document.getElementById("done-message");
+      submitting = true;
+      textarea.disabled = true;
+      updateDoneButton();
+      try {
+        if (hasFeedbackServer) await postFeedback(payload);
+        else downloadFeedback(payload);
+        message.textContent = hasFeedbackServer
+          ? (complete ? "全部评阅已提交。" : "已保存当前意见，仍可继续评阅。")
+          : "已生成反馈文件，请在浏览器的下载记录中查看。";
+      } catch {
+        downloadFeedback(payload);
+        message.textContent = "服务器保存失败。已生成可下载的反馈文件。";
+      } finally {
+        submitting = false;
+        textarea.disabled = false;
+        updateDoneButton();
+        document.getElementById("feedback-status").textContent = "";
+        document.getElementById("done-dialog").showModal();
+      }
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+          !document.getElementById("panel-outputs").classList.contains("active") ||
+          document.getElementById("done-dialog").open ||
+          event.target.closest?.("textarea, input, select, button, a, [contenteditable]")) return;
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        navigate(event.key === "ArrowLeft" ? -1 : 1);
+      }
+    });
+
+
+    function getDownloadUri(file) {
+      if (file.data_uri) return file.data_uri;
+      if (file.data_b64) return "data:application/octet-stream;base64," + file.data_b64;
+      if (file.type === "text") return "data:text/plain;charset=utf-8," + encodeURIComponent(file.content);
+      return "";
+    }
+
+    function escapeHtml(value) {
+      const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(value ?? "").replace(/[&<>"']/g, character => entities[character]);
+    }
+
+    function configLabel(config) {
+      return ({
+        with_skill: "本版技能",
+        without_skill: "修改前版本",
+        new_skill: "新版技能",
+        old_skill: "旧版技能",
+      })[config] || String(config || "未标明");
+    }
+
+    function formatCount(value) {
+      return Number.isFinite(value) ? String(value) : "—";
+    }
+
+    function formatRate(value) {
+      return Number.isFinite(value) ? Math.round(value * 100) + "%" : "—";
+    }
+
+    function formatStat(stat, metric) {
+      if (!Number.isFinite(stat?.mean)) return "—";
+      const format = metric === "pass_rate" ? formatRate : number => number.toFixed(1);
+      const mean = format(stat.mean);
+      return Number.isFinite(stat.stddev) ? mean + " ± " + format(stat.stddev) : mean;
+    }
+
+    function deltaText(value, metric) {
+      if (value == null || value === "") return "—";
+      if (metric === "pass_rate" && Number.isFinite(Number(value))) {
+        const points = Number(value) * 100;
+        return (points > 0 ? "+" : "") + points.toLocaleString("zh-CN", { maximumFractionDigits: 2 }) + " 个百分点";
+      }
+      return String(value);
+    }
+
+    function switchView(view) {
+      for (const button of document.querySelectorAll(".view-tab")) {
+        const selected = button.dataset.view === view;
+        button.classList.toggle("active", selected);
+        button.setAttribute("aria-pressed", String(selected));
+      }
+      for (const panel of document.querySelectorAll(".view-panel")) {
+        panel.classList.toggle("active", panel.id === "panel-" + view);
+      }
+    }
+
+    function mean(values) {
+      const measured = values.filter(Number.isFinite);
+      return measured.length ? measured.reduce((sum, value) => sum + value, 0) / measured.length : null;
+    }
+
+    function tableStart(title) {
+      return '<div class="table-scroll" role="region" tabindex="0" aria-label="' +
+        escapeHtml(title) + '"><table class="benchmark-table">';
+    }
+
+    function tableHeader(labels) {
+      return "<thead><tr>" + labels.map(label => '<th scope="col">' + escapeHtml(label) + "</th>").join("") +
+        "</tr></thead><tbody>";
+    }
+
+    function renderBenchmark() {
+      const data = EMBEDDED_DATA.benchmark;
+      if (!data) return;
+
+      document.getElementById("view-tabs").style.display = "flex";
+      const container = document.getElementById("benchmark-content");
+      const metadata = data.metadata || {};
+      const summary = data.run_summary || {};
+      const delta = summary.delta || {};
+      const configs = Object.keys(summary).filter(config => config !== "delta");
+      const notes = data.notes || [];
+      const unmeasured = new Set((document.body.dataset.unmeasured || "").split(" "));
+      if (metadata.per_case_timing_measured === false) unmeasured.add("time_seconds");
+      const metrics = [
+        ["pass_rate", "断言通过率"],
+        ["time_seconds", "耗时（秒）"],
+        ["tokens", "Token 数"],
+      ];
+      const measured = metrics.filter(([key]) => !unmeasured.has(key) &&
+        configs.some(config => Number.isFinite(summary[config]?.[key]?.mean)));
+      const omitted = metrics.filter(([key]) => unmeasured.has(key)).map(([, label]) => label);
+
+      let html = '<h2 class="benchmark-title">评估汇总</h2>';
+      const context = [];
+      if (metadata.evals_run?.length) context.push(metadata.evals_run.length + " 个场景");
+      if (Number.isFinite(metadata.runs_per_configuration)) {
+        context.push("每场景、每配置 " + metadata.runs_per_configuration + " 份样本");
+      }
+      if (context.length) html += '<p class="benchmark-context">' + escapeHtml(context.join(" · ")) + "</p>";
+
+      if (notes.length || omitted.length) {
+        html += '<section class="benchmark-notes"><h3>评估口径</h3>';
+        if (omitted.length) html += "<p>未测量：" + escapeHtml(omitted.join("、")) + "。</p>";
+        if (notes.length) html += '<details open><summary>原评估说明</summary><ul>' +
+          notes.map(note => "<li>" + escapeHtml(note) + "</li>").join("") + "</ul></details>";
+        html += "</section>";
+      }
+
+      if (measured.length) {
+        const hasDelta = configs.length === 2 && measured.some(([key]) => delta[key] != null);
+        const labels = ["指标（均值 ± 标准差）", ...configs.map(configLabel)];
+        if (hasDelta) labels.push("差值");
+        html += tableStart("汇总指标") + tableHeader(labels);
+        for (const [key, label] of measured) {
+          html += '<tr><th scope="row">' + escapeHtml(label) + "</th>";
+          for (const config of configs) html += "<td>" + escapeHtml(formatStat(summary[config][key], key)) + "</td>";
+          if (hasDelta) html += "<td>" + escapeHtml(deltaText(delta[key], key)) + "</td>";
+          html += "</tr>";
+        }
+        html += "</tbody></table></div>";
+      }
+
+      const caseRuns = data.runs || [];
+      if (caseRuns.length) html += '<h3 class="benchmark-title">逐场景记录</h3>';
+      const ids = [...new Set(caseRuns.map(run => run.eval_id))].sort((a, b) => a - b);
+      for (const id of ids) {
+        const cases = caseRuns.filter(run => run.eval_id === id);
+        const caseName = cases[0].eval_name || "场景 " + id;
+        const hasTime = !unmeasured.has("time_seconds") &&
+          cases.some(run => Number.isFinite(run.result?.time_seconds));
+        const hasErrors = cases.some(run => run.result?.errors > 0);
+        const labels = ["配置", "样本", "断言通过率"];
+        if (hasTime) labels.push("耗时（秒）");
+        if (hasErrors) labels.push("执行错误");
+        html += '<h4 class="benchmark-case">' + escapeHtml(caseName) + "</h4>";
+        html += tableStart(caseName + " · 样本汇总") + tableHeader(labels);
+        const groups = [...new Set(cases.map(run => run.configuration))];
+        for (const [index, config] of groups.entries()) {
+          const group = cases.filter(run => run.configuration === config);
+          const rowClass = index === 0 ? "benchmark-row-with" : "benchmark-row-without";
+          for (const run of group) {
+            const result = run.result || {};
+            const counts = Number.isFinite(result.passed) && Number.isFinite(result.total)
+              ? "（" + result.passed + "/" + result.total + "）" : "";
+            html += '<tr class="' + rowClass + '"><td>' + escapeHtml(configLabel(config)) + "</td>";
+            html += "<td>" + formatCount(run.run_number) + "</td>";
+            html += "<td>" + formatRate(result.pass_rate) + counts + "</td>";
+            if (hasTime) html += "<td>" + (Number.isFinite(result.time_seconds) ? result.time_seconds.toFixed(1) : "—") + "</td>";
+            if (hasErrors) html += "<td>" + formatCount(result.errors) + "</td>";
+            html += "</tr>";
+          }
+          if (group.length > 1) {
+            const averageRate = mean(group.map(run => run.result?.pass_rate));
+            html += '<tr class="benchmark-row-avg ' + rowClass + '"><td>' + escapeHtml(configLabel(config)) +
+              "</td><td>均值</td><td>" + formatRate(averageRate) + "</td>";
+            if (hasTime) {
+              const averageTime = mean(group.map(run => run.result?.time_seconds));
+              html += "<td>" + (averageTime == null ? "—" : averageTime.toFixed(1)) + "</td>";
+            }
+            if (hasErrors) html += "<td>—</td>";
+            html += "</tr>";
+          }
+        }
+        html += "</tbody></table></div>";
+
+        const assertions = new Set(cases.flatMap(run => (run.expectations || []).map(item => item.text)));
+        if (!assertions.size) continue;
+        html += tableStart(caseName + " · 断言") + tableHeader(["断言", ...groups.map(configLabel)]);
+        for (const text of assertions) {
+          html += "<tr><td>" + escapeHtml(text) + "</td>";
+          for (const config of groups) {
+            const matching = cases.filter(run => run.configuration === config);
+            html += "<td>";
+            for (const run of matching) {
+              const item = (run.expectations || []).find(expectation => expectation.text === text);
+              if (!item) {
+                html += "— ";
+                continue;
+              }
+              const style = item.passed ? "benchmark-delta-positive" : "benchmark-delta-negative";
+              const verdict = item.passed ? "通过" : "未通过";
+              const title = "样本 " + (run.run_number ?? "—") + " · " + (item.evidence || verdict);
+              html += '<span class="' + style + '" title="' + escapeHtml(title) + '">' + verdict + "</span> ";
+            }
+            html += "</td>";
+          }
+          html += "</tr>";
+        }
+        html += "</tbody></table></div>";
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ---- Start ----
+    init();
+    renderBenchmark();
+  </script>
+</body>
+</html>

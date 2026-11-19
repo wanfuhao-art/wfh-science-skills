@@ -1,6 +1,6 @@
 ---
 name: wfh-ask
-description: "高级只读入口：查看课题进度，或咨询现有材料接下来适合做什么。"
+description: "查看课题进度，或咨询当前材料适合的科研路径。"
 disable-model-invocation: true
 ---
 
@@ -8,24 +8,8 @@ disable-model-invocation: true
 
 先读 [研究者界面](../wfh-research/references/user_output_protocol.md)。
 
-## 判断
+- **查进度** 按 [状态协议](../wfh-research/references/state_protocol.md) §1–4 定位课题、核对任务和证据，给现状、缺件及一个下一步。此分支只读课题记录。
+- **咨询路径** 按 [分流协议](../wfh-research/references/routing_protocol.md) 和 [能力索引](../wfh-research/references/skills_index.md) 核对所选能力，依据当前材料推荐一条路径。涉及课题进度时先查状态；独立咨询直接从已有材料判断。
+- **显式 `refresh`** 按分流协议只更新能力索引，报告实际刷新结果。
 
-- 问做到哪里、缺什么、为什么卡住：状态查询。
-- 问怎么做、适合什么能力：咨询。
-- 两者都有先查状态再给一项建议；明确执行请求交回目标动作，不冒称已执行。
-
-## 状态查询
-
-1. 读 [状态协议](../wfh-research/references/state_protocol.md) §1–4，定位指定或唯一课题；多个问课题，无则解释缺记录。
-2. 读进度、全部步骤元数据及必要完成证据，核对图与记录，重新计算现在能做的。
-3. 给一段中文现状、当前正在做的、缺件和一个下一步。内部校验细节保留为内部记录，不原样输出。
-4. 按动作用途核对进度中的下一步：可开展或恢复、等待补件或裁决、范围内已完成分别判断；真实等待不误报进度冲突，对不上时解释差异，不静默修复。
-
-## 咨询
-
-仅此分支读 [分流协议](../wfh-research/references/routing_protocol.md) 与 [能力索引](../wfh-research/references/skills_index.md)，实际读取所选能力契约后给一条研究路径。
-显式 refresh 按分流协议刷新索引，不开展研究。纯状态查询不读生产扩展。
-
-## 边界
-
-普通查询和咨询只读，不创建课题、不改进度、不调用研究生产；收尾说明本次只查看、未改记录。用户显式要求刷新时仅按分流协议更新能力索引，说明索引已更新，不称为完全没有写文件；不开展研究。
+查询和咨询只读。用户明确要求执行时交回对应动作。

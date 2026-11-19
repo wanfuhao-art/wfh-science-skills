@@ -47,7 +47,7 @@
 
 ## 发布渠道与产物
 
-本版通过 [合并请求](https://github.com/wanfuhao-art/wfh-science-skills/pull/2) 更新默认分支 `main`，使用 `v3.2.2` 标签和 [GitHub Release](https://github.com/wanfuhao-art/wfh-science-skills/releases/tag/v3.2.2) 分发；合并与发布是否完成以 GitHub 实际记录为准。仓库保持私有，仅有访问权限的用户可获取和安装。
+本版通过 [合并请求](https://github.com/wanfuhao-art/wfh-science-skills/pull/2) 更新默认分支 `main`，使用 `v3.2.2` 标签和 [GitHub Release](https://github.com/wanfuhao-art/wfh-science-skills/releases/tag/v3.2.2) 分发。2026-11-18 已核实仓库公开，可按 [安装指南](INSTALL.md) 通过 HTTPS 安装。
 
 Release 附带 `wfh-science-skills-3.2.2.zip` 和 `SHA256SUMS.txt`，源码来自发布提交的 Git 导出。发布包包含插件清单、九个技能目录及共享协议、维护工具、使用与兼容文档和许可；不包含 `.git/`、本机配置、缓存、ARS 下载副本、`dist/`、仓库维护用 `CLAUDE.md` 或本地保留的旧重构提示词。
 

@@ -13,22 +13,22 @@
 
 推荐在最新版 Claude Code（终端或 IDE 集成），或 Claude Desktop 的 **Code 标签页**中使用配套流程。先确认宿主本身可以正常对话、本机已安装 Git 且能够访问 GitHub；网络依赖代理时先开启代理。
 
-wfh 日常使用无需安装 Python，也没有 pip 或 npm 依赖安装步骤。ARS 的 Word、PDF 导出等功能可能需要 Pandoc、排版编译器或其他可选工具，按其 [官方安装指南](https://github.com/Imbad0202/academic-research-skills/blob/main/docs/SETUP.md) 配置，不必为了开始使用而先装齐全部工具。
+本地 Excel 课题总览使用 Python 3.9 或以上的标准库，通过 `python3 --version` 可查看当前版本。其他研究流程可继续使用已保存的记录。ARS 的 Word、PDF 导出等功能可能需要 Pandoc、排版编译器或其他可选工具，按其[官方安装指南](https://github.com/Imbad0202/academic-research-skills/blob/main/docs/SETUP.md)配置。
 
 Claude Desktop 的普通聊天、claude.ai 与 Code 标签页是不同运行环境。ARS 官方另提供账户市场等安装方式，但普通聊天中的 hooks、插件代理和工具支持不同；本项目的任务执行隔离与配套流程尚未在这些渠道完成验证。不要把在一个渠道安装完成视为其他渠道也已加载。
 
-## 2. 安装两个插件
+## 2. 安装 wfh 和所需的 ARS
 
 ### 方法 A：在会话中安装（推荐）
 
-在 Claude Code 或 Desktop Code 标签页的**会话输入框**中，按 [首页四条安装命令](../README.md#安装先装两个插件再从-wfh-开始) 逐条发送。它们是 `/plugin` 命令，不是系统终端命令。
+在 Claude Code 或 Desktop Code 标签页的**会话输入框**中，按 [首页安装命令](../README.md#claude-code) 逐条发送。使用完整 HTTPS 地址可直接走 HTTPS。系统终端请使用下方方法。
 
 ### 方法 B：在系统终端安装
 
 如果已经安装 Claude Code CLI，也可以在系统终端逐条运行以下等价命令。默认使用用户范围，供该用户的项目使用。
 
 ```bash
-claude plugin marketplace add wanfuhao-art/wfh-science-skills
+claude plugin marketplace add https://github.com/wanfuhao-art/wfh-science-skills.git
 ```
 
 ```bash
@@ -36,28 +36,18 @@ claude plugin install wfh-science-skills@wfh-science-skills
 ```
 
 ```bash
-claude plugin marketplace add Imbad0202/academic-research-skills
+claude plugin marketplace add https://github.com/Imbad0202/academic-research-skills.git
 ```
 
 ```bash
 claude plugin install academic-research-skills@academic-research-skills
 ```
 
-支持 `--marketplace` 的较新 CLI 还可以将每个插件的添加市场、安装合并为一条命令。这是上面方法的替代方式，无需重复执行：
+### HTTPS 连通性与源码下载
 
-```bash
-claude plugin install wfh-science-skills --marketplace wanfuhao-art/wfh-science-skills
-```
+两个仓库目前公开，HTTPS 安装无需 GitHub 凭证。用 `owner/repo` 简称添加时，部分配置会先试 SSH。出现 `Permission denied (publickey)`、22 端口超时或 SSH 长时间无响应时，使用上面的完整 HTTPS 地址。
 
-```bash
-claude plugin install academic-research-skills --marketplace Imbad0202/academic-research-skills
-```
-
-### 私有仓库与源码下载
-
-如果 wfh 仓库为私有，安装者必须先获得访问权限，并让本机 Git 使用自己的 GitHub 认证。未经授权的人无法通过安装命令、Release 或仓库链接获取私有内容。仓库公开后，这项私有访问授权不再需要。
-
-下载 ZIP 或克隆源码只取得了文件，不代表宿主已安装、启用或注册技能。本地安装时可以把添加市场命令中的 GitHub 仓库名换成解压后仓库的绝对路径；ARS 仍需单独安装。
+本地下载方式可使用 [GitHub Release](https://github.com/wanfuhao-art/wfh-science-skills/releases/latest) 附带的整包 ZIP。解压后把添加市场命令中的 GitHub 地址换成含有 `.claude-plugin/marketplace.json` 的目录的绝对路径，再执行插件安装。ARS 按需单独安装。
 
 ## 3. 重新打开会话并检查入口
 
@@ -71,7 +61,7 @@ claude plugin install academic-research-skills --marketplace Imbad0202/academic-
 
 检查插件列表、查看源码和读取技能文档都不等于实际科研调用成功。真正的检索、写作和核验需要在具体任务中检查调用与交付结果。
 
-本文安装标识已与两方插件清单核对。wfh 的既有源码兼容核查基线为 **ARS 3.24.2**；2026-11-17 查看 ARS 官方仓库时，其清单版本为 **3.24.3**。默认安装跟随各仓库市场配置，不固定在上述版本；此处不表示已对 3.24.3 完成真实配套运行验证。模式、输入要求和必要确认以实际加载版本的原文为准。既有验证范围见 [3.2.2 发布说明](RELEASE-3.2.2.md)。
+2026-11-18 使用 Claude Code 2.1.325，在独立配置目录以 HTTPS 从 GitHub 安装，插件列表显示 **wfh 3.2.2** 和 **ARS 3.24.3** 均已启用。这次检查覆盖安装与启用。默认安装跟随各仓库市场配置，模式、输入要求和确认以实际加载版本为准。源码索引版本见 [ARS 能力索引](../wfh-research/references/skills_index.md)，发布验证范围见 [3.2.2 发布说明](RELEASE-3.2.2.md)。
 
 ## 4. 从 wfh 开始使用
 
@@ -139,10 +129,14 @@ claude plugin uninstall academic-research-skills@academic-research-skills
 
 | 现象 | 处理方式 |
 |---|---|
-| `Repository not found`、403 或认证失败 | 先用自己的 GitHub 账号确认能否访问仓库；私有仓库联系维护者授权，并检查本机 Git 认证。组织策略也可能限制访问。 |
+| `Repository not found`、403 或 SSH 认证失败 | 核对仓库地址并使用上方完整 HTTPS URL。可在终端运行 `git ls-remote https://github.com/wanfuhao-art/wfh-science-skills.git HEAD` 检查 Git 连通性；若失败，保留完整报错供排查。 |
 | 无法连接 GitHub，或代理端口连接失败 | 检查网络；本机 Git 配了代理时，确认对应代理软件已启动。 |
 | 没有 `/plugin` 或命令不识别 | 确认使用的是 Claude Code / Desktop Code 标签页，并更新宿主；普通聊天请对照相应平台的安装文档。 |
 | 已安装但找不到 `/wfh` | 确认插件已启用，重新打开会话，并尝试完整入口 `/wfh-science-skills:wfh`。 |
 | wfh 可以用，但检索或写作提示缺少 ARS | 单独安装、启用 `academic-research-skills`，重新打开会话，确认 ARS 入口已注册。 |
 | 安装了 ARS，导出 Word / PDF 失败 | 按 ARS 实际输出分支检查 Pandoc、排版编译器等可选工具；Markdown 输出不要求这些导出工具。 |
 | 更新后仍是旧版本 | 确认刷新了正确市场、更新了正确范围的插件，并重新打开会话；不同宿主、用户或安装范围可能各自保留安装。 |
+
+## Codex 安装 wfh 技能文件
+
+在装有 Node.js 和 Git 的电脑上，从研究项目根目录执行 [首页的 Codex 安装命令](../README.md#codex)。需要供个人所有项目使用时可加 `--global`。新会话通过 `$wfh` 进入。应安装完整九个目录，单独安装或复制 `wfh/` 会缺少 `wfh-research/references/` 等同级文件。已验证项目级复制安装与包内路径；完整的 ARS 配套流程请使用 Claude Code。

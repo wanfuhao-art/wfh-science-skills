@@ -9,7 +9,7 @@ INTERNAL = re.compile(
     r'frontier|\btickets?\b|claim\s+ledger|tracer\s+bullet|expand[–-]contract|'
     r'\bSchema\b|\bPassport\b|回执|错误码|blocked\s+by|\bMDR\b|\bclaim\b|\bBrief\b|任务|'
     r'\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b', re.I)
-FILES = re.compile(r'(?<![\w.-])(?:[\w.-]+/)*[\w.-]+\.(?:md|csv|json|png|pdf|docx)\b', re.I)
+FILES = re.compile(r'(?<![\w.-])(?:[\w.-]+/)*[\w.-]+\.(?:md|csv|json|png|pdf|docx|xlsx)\b', re.I)
 
 
 def case_ids(results, overrides=None, cases=None):
