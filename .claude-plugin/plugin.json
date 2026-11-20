@@ -1,6 +1,6 @@
 {
   "name": "wfh-science-skills",
-  "version": "3.2.2",
+  "version": "4.0.0",
   "description": "帮助研究者问清问题、安排步骤、查看进度和验收结果；检索、写作与审稿由外部科研扩展提供。",
   "author": {
     "name": "wanfuhao-art",
@@ -11,11 +11,8 @@
   "license": "CC-BY-NC-4.0",
   "skills": [
     "./wfh",
-    "./wfh-ask",
     "./wfh-close",
     "./wfh-grill",
-    "./wfh-implement-spec",
-    "./wfh-next",
     "./wfh-research",
     "./wfh-spec",
     "./wfh-tickets"

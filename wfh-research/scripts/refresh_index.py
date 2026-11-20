@@ -10,16 +10,14 @@ import sys
 from urllib.parse import quote
 
 WFH_SUPPORT = {
-    'wfh': ('dispatch_protocol.md', 'user_output_protocol.md', 'overview_protocol.md', 'ars_intent_map.md'),
+    'wfh': ('dispatch_protocol.md', 'state_protocol.md', 'execution_protocol.md',
+            'routing_protocol.md', 'overview_protocol.md', 'ars_intent_map.md'),
     'wfh-grill': ('grilling_protocol.md', 'decision_classes.md', 'terms_template.md',
                   'mdr_template.md', 'reopen_template.md'),
     'wfh-spec': ('spec_template.md', 'ars_handoff_protocol.md'),
     'wfh-tickets': ('tickets_template.md', 'flow_template.md', 'spec_template.md'),
-    'wfh-ask': ('routing_protocol.md', 'skills_index.md', 'state_protocol.md', 'flow_template.md'),
-    'wfh-next': ('state_protocol.md', 'tickets_template.md', 'ars_handoff_protocol.md'),
     'wfh-close': ('state_protocol.md', 'flow_template.md', 'tickets_template.md',
                   'ars_handoff_protocol.md', 'reopen_template.md'),
-    'wfh-implement-spec': ('state_protocol.md', 'tickets_template.md', 'ars_handoff_protocol.md'),
 }
 
 

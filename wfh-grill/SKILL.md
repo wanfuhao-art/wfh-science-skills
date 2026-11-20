@@ -10,16 +10,16 @@ disable-model-invocation: true
 
 ## 判断与读取
 
-- 先读已有材料和确认记录；已有答案跳过，只问会影响当前目标的未定选择。缺研究描述时先问研究内容与手头材料。
+- 按 [动作分派](../wfh-research/references/dispatch_protocol.md) §1–2 判断是否保存及记录位置。先读已有材料与确认记录，只问会改变当前选择的缺项。
 - 对话按 [盘问协议](../wfh-research/references/grilling_protocol.md) §1–5 和 [决定分类](../wfh-research/references/decision_classes.md) 推进；排轮读 [盘问树](../wfh-research/references/grilling_tree.md)，记录和收尾读协议 §7–9 与 [盘问自检](../wfh-research/references/grilling_failures.md)。
 - 查文献或事实时按 [能力选择](../wfh-research/references/ars_intent_map.md) 调 ARS 补证，不让其重开设计访谈。作者明确要苏格拉底式探索才由 ARS 主持，并遵守其原生模式边界。
 
 ## 动作与输出
 
 1. 按依赖问当前可答的问题，研究类型只加载适用分支；题数与轮数作为负担提示，不作为必须填满的表。
-2. 给出有依据的候选、推荐理由、限制与备选，区分事实、惯例与推断；关键研究决定请作者确认，保留作者原始评分与来源。
-3. 术语确定后按 [术语模板](../wfh-research/references/terms_template.md) 记录，重要决定过三门槛才读 [决定记录模板](../wfh-research/references/mdr_template.md)。不为凑一组文件创建空术语表或给每个小决定单独建文件。
+2. 比较候选设计，区分事实、惯例与推断。若不同解释都能说明当前结果，或一项主张依赖多种证据，按 [盘问树 §2.6](../wfh-research/references/grilling_tree.md#26-区分解释与组合证据) 比较可区分的观测和下一步验证。关键研究决定由作者确认，保留作者原始评分与来源。
+3. 按盘问协议 §7 记录影响本研究的术语、取舍和依据。单文件课题在保存时写入 BRIEF；独立记录按现有课题布局与适用条件写入。
 4. 展示研究决定、理由、风险、未决与待核验内容，请作者确认。提前结束时可整理标为未确认的讨论记录，不冒充已确认方案。
-5. 确认后按盘问协议 §8.4 保存讨论决定、适用记录和课题进度，同步并链接课题总览。本入口止于讨论记录。默认入口是否衔接方案整理，按 [动作分派](../wfh-research/references/dispatch_protocol.md) §3.1 判断。
+5. 获保存授权后按盘问协议 §8.4 保存讨论记录并链接实物。本入口止于讨论记录；默认入口是否继续整理方案按动作分派 §3.1。
 
 已有决定需重议时读 [回环模板](../wfh-research/references/reopen_template.md) 与盘问协议 §6。只读设计咨询在回复中交付。

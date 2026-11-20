@@ -4,6 +4,9 @@
 import argparse
 from collections import Counter
 from datetime import date
+from graphlib import CycleError, TopologicalSorter
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -21,6 +24,7 @@ WORKBOOK = '课题总览.xlsx'
 MARKER = '_WFH_RESEARCH_OVERVIEW'
 TABS = ('进度总览', '研究方案', '步骤与产出', '研究决定')
 STAGES = ('研究设计', '研究方案', '步骤安排', '执行步骤', '成稿整合', '审稿', '改稿', '定稿')
+STEP_STAGES = {'claim': 4, 'prep': 4, 'ec': 4, 'revision': 7}
 LINE_HEIGHTS = {'title': 30, 'action': 21, 'alertAction': 21, 'question': 20, 'metric': 22}
 STATES = {
     'done': ('已完成', 'done'), 'todo': ('待开始', 'muted'),
@@ -36,6 +40,7 @@ COMMANDS = {
 RESULTS = {'complete': '记录通过', 'partial': '记录部分通过', 'blocked': '记录受阻'}
 STEP_ID = re.compile(r'[TR][0-9]{2,}')
 STEP_FILE = re.compile(r'([TR][0-9]{2,})(?:-.+)?\.md')
+RESULT_FIELD = re.compile(r'\bresult\s*[:：]\s*(complete|partial|blocked)\b')
 
 
 def readable(text):
@@ -74,18 +79,30 @@ class Markdown:
         self.text = text
         self.title = headings[0][1].strip() if headings and headings[0][0].startswith('# ') else ''
         self.sections = {}
-        for heading, end in zip(headings, [m.start() for m in headings[1:]] + [len(text)]):
+        self.headings = headings
+        self.heading_index = {}
+        for index, heading in enumerate(headings):
             name = re.sub(r'^\d+\.\s*', '', heading[1]).strip()
+            end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
             self.sections[name] = text[heading.end():end].strip()
+            self.heading_index[name] = index
         if headings:
             rest = headings[1:] if self.title else headings
             self.meta = fields(text[:rest[0].start()] if rest else text)
         else:
             self.meta = fields(text)
 
-    def section(self, *names):
-        return next((body for title, body in self.sections.items() for name in names
-                     if title == name or title.startswith((name + '（', name + ' (', name + ' /'))), '')
+    def section(self, *names, include_children=False):
+        title = next((title for title in self.sections for name in names
+                      if title == name or title.startswith((name + '（', name + ' (', name + ' /'))), '')
+        if not title or not include_children:
+            return self.sections.get(title, '')
+        index = self.heading_index[title]
+        heading = self.headings[index]
+        level = len(heading[0]) - len(heading[0].lstrip('#'))
+        end = next((other.start() for other in self.headings[index + 1:]
+                    if not other[0].startswith('#' * (level + 1))), len(self.text))
+        return self.text[heading.end():end].strip()
 
 
 def table_cells(line):
@@ -137,6 +154,7 @@ def entries(text):
 
 
 def acceptance_details(text):
+    text = re.sub(r'(?m)^[ \t]*(?:- )?evidence_versions[ \t]*[:：].*$\n?', '', text)
     text = narrative(text)
     text = re.sub(r'\bresult\s*[:：]\s*(complete|partial|blocked)\b',
                   lambda m: RESULTS[m[1]], text)
@@ -155,11 +173,74 @@ def output_paths(root, declaration):
         path = root / relative
         if not path.resolve().is_relative_to(root):
             continue
-        if path.is_file():
+        if path.is_file() and path.stat().st_size:
             found.append(name)
         elif quoted or relative.suffix or len(relative.parts) > 1:
             missing.append(name)
     return found, missing
+
+
+def evidence_path(root, name):
+    relative = Path(name)
+    path = (root / relative).resolve()
+    if (not name or relative.is_absolute() or '..' in relative.parts
+            or relative.as_posix() != name or not path.is_relative_to(root)):
+        raise ValueError(f'证据路径须是课题内的规范相对路径：{name}')
+    return path
+
+
+def evidence_digest(root, name):
+    path = evidence_path(root, name)
+    if not path.is_file():
+        raise ValueError(f'证据文件缺失：{name}')
+    with path.open('rb') as source:
+        before = os.fstat(source.fileno())
+        if not before.st_size:
+            raise ValueError(f'证据文件为空：{name}')
+        digest = hashlib.sha256()
+        for chunk in iter(lambda: source.read(1024 * 1024), b''):
+            digest.update(chunk)
+    after = path.stat()
+    if (before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) != (
+            after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+        raise ValueError(f'读取期间证据发生变化：{name}')
+    return digest.hexdigest()
+
+
+def check_completion(root, doc, task_path):
+    completion = doc.section('完成记录', '验收记录', include_children=True)
+    result = list(RESULT_FIELD.finditer(completion))
+    if not result or result[-1][1] != 'complete':
+        return 'unverified', ['缺少通过的完成记录']
+
+    output = pick(doc.meta, '产出', '产出路径', 'Outputs') or doc.section('产出', '产出路径')
+    found, missing = output_paths(root, output)
+    gaps = [f'声明产出缺失或为空：{name}' for name in missing]
+    markers = re.findall(r'(?m)^[ \t]*(?:- )?evidence_versions[ \t]*[:：][ \t]*(.*)$',
+                         completion[result[-1].end():])
+    if not markers:
+        return ('unverified', gaps) if gaps else ('legacy', [])
+    try:
+        versions = json.loads(markers[0])
+        if (len(markers) != 1 or not isinstance(versions, dict)
+                or any(not isinstance(value, str) or not re.fullmatch('[a-f0-9]{64}', value)
+                       for value in versions.values())
+                or task_path in versions or 'FLOW.md' in versions):
+            raise ValueError
+    except ValueError:
+        return 'unverified', gaps + ['完成记录的证据版本格式无效']
+
+    for name in sorted(set(found) - versions.keys() - {task_path, 'FLOW.md'}):
+        gaps.append(f'声明产出未绑定验收版本：{name}')
+    for name, expected in versions.items():
+        try:
+            current = evidence_digest(root, name)
+        except (OSError, ValueError) as error:
+            gaps.append(str(error))
+            continue
+        if current != expected:
+            gaps.append(f'证据与验收版本不一致：{name}')
+    return ('unverified', gaps) if gaps else ('current', [])
 
 
 def sources(root):
@@ -197,7 +278,8 @@ def colored(value, good, pending):
 
 def make_steps(root, docs, flow):
     index, tracked, issues = {}, {}, []
-    for row in tables(flow.section('任务图', '步骤安排'), '状态'):
+    board = flow.section('任务图', '步骤安排')
+    for row in tables(board, '步骤记录') or tables(board, '状态'):
         identifier = readable(pick(row, 'Task', 'ID', '步骤', '编号'))
         if not STEP_ID.fullmatch(identifier) or identifier in index:
             issues.append(f'进度记录中的步骤编号需要核对：{identifier or "缺编号"}')
@@ -221,18 +303,29 @@ def make_steps(root, docs, flow):
         title = re.sub(r'^[TR]\d+\s*(?:[—–:：\-]\s*)?', '', doc.title).strip()
         title = title or pick(indexed, '标题', 'Title') or '步骤标题待补'
         status = readable(pick(doc.meta, '状态', 'Status'))
+        kind = pick(doc.meta, '类型', 'Type')
+        stage = STEP_STAGES.get(kind)
+        if kind == 'integrate':
+            explicit_stage = re.fullmatch(r'[57]', pick(doc.meta, '阶段', 'Stage'))
+            stage = int(explicit_stage[0]) if explicit_stage else None
         indexed_status = readable(pick(indexed, '状态', 'Status'))
         deps = pick(doc.meta, 'Blocked by', '前置依赖', '依赖')
         executor = pick(doc.meta, '执行方式', 'Executor')
         output = pick(doc.meta, '产出', '产出路径', 'Outputs') or doc.section('产出', '产出路径')
-        completion = doc.section('完成记录', '验收记录')
-        found, missing = output_paths(root, output)
+        completion = doc.section('完成记录', '验收记录', include_children=True)
+        found, _ = output_paths(root, output)
         actual = [name for name in found if name != path]
         conflicts = []
         if not path:
             conflicts.append(f'{identifier} 缺步骤文件，进度记录为「{state(indexed_status)[0]}」')
         elif not indexed:
             conflicts.append(f'{identifier} 尚未登记到进度记录')
+        elif key('步骤记录') in indexed:
+            recorded_path = pick(indexed, '步骤记录').strip('`')
+            if path != recorded_path:
+                conflicts.append(f'{identifier} 的步骤索引为「{recorded_path or "缺路径"}」，实际记录为「{path}」')
+            if status not in ('todo', 'doing', 'done', 'blocked', 'dropped'):
+                conflicts.append(f'{identifier} 的步骤状态待核对：{status or "缺状态"}')
         else:
             if status != indexed_status or status not in ('todo', 'doing', 'done', 'blocked', 'dropped'):
                 conflicts.append(f'{identifier} 步骤记录为「{state(status)[0]}」，进度记录为「{state(indexed_status)[0]}」')
@@ -240,7 +333,7 @@ def make_steps(root, docs, flow):
                 conflicts.append(f'{identifier} 的前置依赖在两份记录中不一致')
             for label, recorded_value, indexed_value in (
                 ('标题', title, pick(indexed, '标题', 'Title')),
-                ('类型', pick(doc.meta, '类型', 'Type'), pick(indexed, '类型', 'Type')),
+                ('类型', kind, pick(indexed, '类型', 'Type')),
                 ('执行方式', executor, pick(indexed, '执行方式', 'Executor')),
             ):
                 if recorded_value and indexed_value and readable(recorded_value) != readable(indexed_value):
@@ -250,23 +343,45 @@ def make_steps(root, docs, flow):
         if invalid_dependencies:
             conflicts.append(f'{identifier} 的前置步骤待核对：{"、".join(sorted(invalid_dependencies))}')
         issues.extend(conflicts)
-        result = re.findall(r'\bresult\s*[:：]\s*(complete|partial|blocked)\b', completion)
+        result = RESULT_FIELD.findall(completion)
         acceptance = RESULTS[result[-1]] if result else '尚未验收'
-        evidence_gaps = []
+        evidence_state, evidence_gaps = '', []
         if status == 'done':
-            if not result or result[-1] != 'complete':
-                evidence_gaps.append('缺少通过的完成记录')
-            if missing:
-                evidence_gaps.append('声明产出缺失：' + '、'.join(missing))
+            evidence_state, evidence_gaps = check_completion(root, doc, path)
         steps.append(dict(
-            id=identifier, title=title, path=path, status=status, conflicts=conflicts, deps=deps,
+            id=identifier, title=title, path=path, status=status, stage=stage, conflicts=conflicts, deps=deps,
             executor=executor, acceptance=acceptance, output=output, actual='；'.join(actual),
-            evidence_gaps=evidence_gaps,
+            evidence_state=evidence_state, evidence_gaps=evidence_gaps,
             conclusion=doc.section('结论'), checks=doc.section('验收标准'), completion=completion,
             objective=doc.section('主张', '目标'), evidence=doc.section('证据'),
             method=doc.section('分析', '方法', '人工动作'), risks=doc.section('风险与未决'), inputs=doc.section('输入'),
         ))
+    review_dependencies(steps, issues)
     return steps, issues
+
+
+def review_dependencies(steps, issues):
+    by_id = {step['id']: step for step in steps}
+    graph = {identifier: tuple(dict.fromkeys(
+        dep for dep in STEP_ID.findall(step['deps']) if dep in by_id and dep != identifier))
+        for identifier, step in by_id.items()}
+    try:
+        order = tuple(TopologicalSorter(graph).static_order())
+    except CycleError as error:
+        cycle = error.args[1]
+        message = '步骤依赖存在环：' + ' → '.join(cycle)
+        issues.append(message)
+        for identifier in set(cycle):
+            by_id[identifier]['conflicts'].append(message)
+        return
+
+    for identifier in order:
+        step = by_id[identifier]
+        affected = [dep for dep in graph[identifier]
+                    if by_id[dep]['conflicts'] or by_id[dep]['evidence_gaps']
+                    or (step['status'] == 'done' and by_id[dep]['status'] != 'done')]
+        if affected:
+            step['evidence_gaps'].append('前置步骤待复核：' + '、'.join(affected))
 
 
 def tag(name):
@@ -393,7 +508,8 @@ class Sheet:
 
 def next_action(flow, steps):
     data = fields(flow.section('下一步'))
-    action = readable(pick(data, '命令', '动作'))
+    recorded = pick(data, '命令', '动作', '人工动作').strip('`')
+    action = readable(re.sub(r'^/wfh\s+', '', recorded))
     if not action:
         return narrative(flow.section('下一步')) or '下一步尚未记录', data
     targets = set(STEP_ID.findall(action))
@@ -412,15 +528,28 @@ def pending_rows(sheet, items):
             sheet.wide(item)
 
 
-def progress_sheet(styles, title, flow, steps, issues):
+def progress_sheet(styles, title, flow, steps, issues, *, single_file=False):
     sheet = Sheet(0, title, (13, 13, 13, 13, 13, 13, 13, 13), styles)
     rows = tables(flow.section('阶段'), '阶段', '状态')
-    recorded = {pick(row, '#', '序号', 'ID'): row for row in rows}
+    recorded = {pick(row, '#', '序号', 'ID'): readable(pick(row, '状态')) for row in rows}
+    review_stages = {step['stage'] for step in steps
+                     if step['status'] == 'done' and step['evidence_gaps']}
+
+    def stage_status(number):
+        value = recorded.get(str(number), '')
+        if value == 'done' and number in review_stages:
+            return '证据待复核', 'waiting'
+        return state(value)
+
     phase = pick(flow.meta, 'Current stage', '当前阶段')
     match = re.match(r'[1-8]\b', phase)
     current_number = int(match[0]) if match else None
-    current = STAGES[current_number - 1] if current_number else readable(phase) or '阶段待核对'
-    phase_status = readable(pick(recorded.get(str(current_number), {}), '状态'))
+    if single_file:
+        current = '研究记录'
+        phase_status = state(readable(pick(flow.meta, '状态', 'Status')))
+    else:
+        current = STAGES[current_number - 1] if current_number else readable(phase) or '阶段待核对'
+        phase_status = stage_status(current_number)
     updated = readable(pick(flow.meta, 'Updated', '更新时间', '更新')) or '未记录'
     try:
         updated = date.fromisoformat(updated)
@@ -430,7 +559,7 @@ def progress_sheet(styles, title, flow, steps, issues):
                      for step in steps)
     unit_metrics = (
         ('当前阶段', current, 'metric'),
-        ('阶段状态', *state(phase_status)),
+        ('阶段状态', *phase_status),
         ('已完成 / 步骤总数', f'{counts["done"]} / {len(steps)}' if steps else '尚未安排', 'metric'),
         ('进度记录日期', updated, 'metricDate' if isinstance(updated, date) else 'metric'),
     )
@@ -440,34 +569,36 @@ def progress_sheet(styles, title, flow, steps, issues):
                for i, (label, value, style) in enumerate(unit_metrics)], 32)
 
     action, details = next_action(flow, steps)
-    evidence_gaps = [f'{step["id"]} · {step["title"]}：{"；".join(step["evidence_gaps"])}'
-                     for step in steps if step['evidence_gaps']]
+    affected = {step['id']: f'{step["id"]} · {step["title"]}：{"；".join(step["evidence_gaps"])}'
+                for step in steps if step['evidence_gaps']}
+    targets = set(STEP_ID.findall(action))
+    action_requires_review = bool(affected) and (not targets or bool(targets.intersection(affected)))
     sheet.section('下一步')
     if issues:
         sheet.wide('先核对不一致的步骤记录', 'alertAction', 37)
-    elif evidence_gaps:
-        sheet.wide('先复核缺少证据的步骤', 'alertAction', 37)
+    elif action_requires_review:
+        sheet.wide('先复核影响下一步的证据', 'alertAction', 37)
     else:
         sheet.wide(action, 'action', 37)
-    if issues or evidence_gaps:
+    if issues or action_requires_review:
         sheet.field('原记录的下一步', action)
     for label, field_name in (('所需材料', '输入'), ('预期产出', '产出')):
         sheet.field(label, readable(pick(details, field_name)))
 
-    pending = list(dict.fromkeys(entries(flow.section('未决问题', '未决项'))))
-    if issues or evidence_gaps or pending:
+    pending = dict.fromkeys(item for item in entries(flow.section('未决问题', '未决项'))
+                            if not item.startswith('[已解决]') and item.rstrip('。') != '无')
+    if issues or affected or pending:
         sheet.section('待处理事项')
         for item in issues:
             sheet.field('记录待核对', item, label_style='attention')
-        for item in evidence_gaps:
+        for item in affected.values():
             sheet.field('证据待复核', item, label_style='attention')
         pending_rows(sheet, pending)
 
     sheet.section('研究阶段')
     sheet.row([(i + 2, i + 2, name, 'stageHere' if i + 1 == current_number else 'stage')
                for i, name in enumerate(STAGES)], 25)
-    sheet.row([(i + 2, i + 2, *state(readable(pick(recorded.get(str(i + 1), {}), '状态'))))
-               for i in range(len(STAGES))], 28)
+    sheet.row([(i + 2, i + 2, *stage_status(i + 1)) for i in range(len(STAGES))], 28)
     if steps:
         sheet.section('步骤记录')
         statuses = ('done', 'doing', 'blocked', 'todo')
@@ -571,6 +702,8 @@ def step_sheet(styles, steps):
         sheet.row([(2, 7, f'{step["id"]} · {readable(step["title"])}', 'band'),
                    (8, 9, '返回步骤表', 'jump')], 26)
         sheet.field('证据待复核', '；'.join(step['evidence_gaps']), label_style='attention')
+        if step['evidence_state'] == 'legacy':
+            sheet.field('验收版本', '历史验收未记录文件版本')
         for label, name in (('研究目标', 'objective'), ('所需材料', 'inputs'), ('证据来源', 'evidence'),
                             ('验证方法', 'method'), ('计划产出', 'output'), ('验收标准', 'checks'),
                             ('完成说明', 'completion'), ('风险与未决', 'risks'), ('步骤来源', 'path')):
@@ -581,7 +714,8 @@ def step_sheet(styles, steps):
 
 def decision_sheet(styles, ledger, flow, docs):
     sheet = Sheet(3, '研究决定', (9, 19, 13, 26, 24, 14, 17, 14), styles)
-    decision = tables(ledger.text, '决策', '选择') or tables(ledger.text, '决定', '选择')
+    records = ledger.section('研究决定', '决策') or ledger.text
+    decision = tables(records, '决策', '选择') or tables(records, '决定', '选择')
     pending = dict.fromkeys([
         *entries(ledger.section('未决项', '未决问题')),
         *entries(ledger.section('待核验事实')),
@@ -607,10 +741,11 @@ def decision_sheet(styles, ledger, flow, docs):
             sheet.field('记录状态', readable(pick(doc.meta, '状态', 'Status')))
             for name, value in list(doc.sections.items())[1:]:
                 sheet.field(readable(name), narrative(value))
-    terms = docs.get('TERMS.md', Markdown())
-    if terms.text:
+    terms = docs.get('TERMS.md')
+    definitions_text = terms.text if terms else docs.get('BRIEF.md', Markdown()).section('术语')
+    if definitions_text:
         sheet.section('课题术语')
-        definitions = tables(terms.text, '术语', '操作定义')
+        definitions = tables(definitions_text, '术语', '操作定义')
         if definitions:
             for row in definitions:
                 value = '\n'.join(filter(None, [
@@ -620,25 +755,36 @@ def decision_sheet(styles, ledger, flow, docs):
                 ]))
                 sheet.field(readable(pick(row, '术语')), value)
         else:
-            sheet.wide(narrative('\n'.join(terms.sections.values())))
+            sheet.wide(narrative('\n'.join(terms.sections.values()) if terms else definitions_text))
     return sheet
 
 
 def publish(root, snapshot, destination):
     docs = {p: Markdown(data.decode('utf-8-sig')) for p, data in snapshot.items()}
     flow = docs.get('FLOW.md')
-    if not flow or not flow.title:
-        raise ValueError('缺少可读的课题进度记录 FLOW.md')
-    title = re.sub(r'^WFH Research Flow\s*[:：]\s*', '', flow.title, flags=re.I)
-    steps, issues = make_steps(root, docs, flow)
+    brief = docs.get('BRIEF.md', Markdown())
+    single_file = flow is None
+    if single_file:
+        if (any(name.startswith('tasks/') for name in docs)
+                or (root / '.wfh-implement-spec/pending.json').is_file()):
+            raise ValueError('已有正式步骤或执行记录，缺少 FLOW.md')
+        if not brief.title:
+            raise ValueError('缺少可读的课题记录 BRIEF.md 或 FLOW.md')
+        progress, steps, issues = brief, [], []
+    else:
+        if not flow.title:
+            raise ValueError('缺少可读的课题进度记录 FLOW.md')
+        progress = flow
+        steps, issues = make_steps(root, docs, flow)
+    title = re.sub(r'^WFH Research Flow\s*[:：]\s*', '', progress.title, flags=re.I)
     with ZipFile(TEMPLATE) as template:
         swatches = ET.fromstring(template.read('xl/worksheets/sheet1.xml'))
         styles = {cell.findtext(tag('v')): cell.get('s') for cell in swatches.iter(tag('c'))}
         pages = [
-            progress_sheet(styles, readable(title), flow, steps, issues),
-            brief_sheet(styles, docs.get('BRIEF.md', Markdown())),
+            progress_sheet(styles, readable(title), progress, steps, issues, single_file=single_file),
+            brief_sheet(styles, brief),
             step_sheet(styles, steps),
-            decision_sheet(styles, docs.get('decisions/LEDGER.md', Markdown()), flow, docs),
+            decision_sheet(styles, docs.get('decisions/LEDGER.md', brief), progress, docs),
         ]
         book = ET.fromstring(template.read('xl/workbook.xml'))
         view = ET.Element(tag('bookViews'))
@@ -670,8 +816,10 @@ def check_destination(path):
     raise ValueError('课题目录中已存在同名文件，请先移动该文件以保留其内容')
 
 
-def refresh(root):
+def refresh(root, *, existing_only=False):
     destination = root / WORKBOOK
+    if existing_only and not (destination.exists() or destination.is_symlink()):
+        return None
     check_destination(destination)
     with tempfile.NamedTemporaryFile(prefix='.wfh-overview-', suffix='.xlsx', dir=root, delete=False) as handle:
         staging = Path(handle.name)
@@ -681,6 +829,8 @@ def refresh(root):
             publish(root, snapshot, staging)
             check_destination(destination)
             if sources(root) == snapshot:
+                if existing_only and not destination.is_file():
+                    return None
                 os.replace(staging, destination)
                 return destination
         raise ValueError('课题记录仍在变化，保存完成后可重新打开课题总览')
@@ -690,13 +840,29 @@ def refresh(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('project', type=Path, help='已定位的课题目录（含 FLOW.md）')
+    parser.add_argument('project', type=Path, help='已定位的课题目录')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--refresh-existing', action='store_true', help='只同步既有总览')
+    mode.add_argument('--fingerprint', nargs='*', metavar='PATH', help='为声明证据输出 SHA-256 对照 JSON')
+    mode.add_argument('--check-evidence', metavar='TASK_PATH', help='核对步骤最近一次验收的证据版本')
     args = parser.parse_args()
     try:
-        print(refresh(args.project.resolve()))
+        root = args.project.resolve(strict=True)
+        if args.fingerprint is not None:
+            print(json.dumps({name: evidence_digest(root, name) for name in args.fingerprint},
+                             ensure_ascii=False, sort_keys=True))
+        elif args.check_evidence is not None:
+            task = evidence_path(root, args.check_evidence)
+            doc = Markdown(task.read_text(encoding='utf-8-sig'))
+            status, issues = check_completion(root, doc, args.check_evidence)
+            print(json.dumps({'status': status, 'issues': issues}, ensure_ascii=False))
+            return 1 if issues else 0
+        else:
+            outcome = refresh(root, existing_only=args.refresh_existing)
+            print(outcome or '此课题尚未采用 Excel 总览')
         return 0
     except (OSError, ValueError, KeyError, ET.ParseError, BadZipFile) as error:
-        print(f'课题总览未更新：{error}', file=sys.stderr)
+        print(f'课题记录未处理：{error}', file=sys.stderr)
         return 1
 
 

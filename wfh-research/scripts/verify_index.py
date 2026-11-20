@@ -146,9 +146,9 @@ class NavigationChecks(unittest.TestCase):
         self.assertTrue(any('disable model invocation' in p for p in self.build()[1]))
 
     def test_advanced_entry_must_remain_user_invocable(self):
-        path = self.suite / 'wfh-ask/SKILL.md'
-        path.write_text(path.read_text().replace('name: wfh-ask\n',
-                                                'name: wfh-ask\nuser-invocable: false\n'))
+        path = self.suite / 'wfh-close/SKILL.md'
+        path.write_text(path.read_text().replace('name: wfh-close\n',
+                                                'name: wfh-close\nuser-invocable: false\n'))
         self.assertTrue(any('user-invocable' in p for p in self.build()[1]))
 
     def test_empty_frontmatter_scalar_rejected(self):

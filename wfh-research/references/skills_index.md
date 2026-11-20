@@ -2,26 +2,23 @@
 
 仅定位，不证明已读取、已加载、已验证或研究已执行。推荐前读取目标 SKILL 与模式要求的支持文件。
 
-- 来源 ARS：`academic-research-skills@3.24.3`；运行时显式提供当前根，不保存安装路径。
+- 来源 ARS：`academic-research-skills@3.24.2`；运行时显式提供当前根，不保存安装路径。
 - ARS 状态：LOCATED（宿主加载状态另查）
-- 实际 ARS 模式记录：35；wfh 执行入口：8（默认 1，高级 7）；可读入口：8
-- 来源指纹 SHA-256：`7f08ce641e848adf8882ff6b6133a4a7aea1e4e54c77db953521f8468d2f731d`；输入文件：280
+- 实际 ARS 模式记录：35；wfh 执行入口：5（默认 1，高级 4）；可读入口：5
+- 来源指纹 SHA-256：`14b661f2ad1db016962ee423617994c24c8cd8395b63d0f33b9811169e79c548`；输入文件：276
 - 刷新 / 只读检查：[路由协议](routing_protocol.md)；工具：[refresh_index.py](../scripts/refresh_index.py)
 
 ## 诊断
 
 OK：已按当前来源生成；每次咨询仍需 --check。
 
-## 8 个 wfh 执行入口（一个默认入口）
+## 5 个 wfh 执行入口（一个默认入口）
 
 | 名称 | slash | frontmatter 描述 | 路径 | 主要支持协议 |
 |---|---|---|---|---|
-| wfh | /wfh | 讨论科研设计、整理研究方案、安排和验收研究步骤、查看课题进度与 Excel 总览。按需衔接 ARS 检索、写作和审稿。简短的‘继续’或‘看看进度’仅在已有科研上下文时适用。 | [SKILL](../../wfh/SKILL.md) | [dispatch_protocol](dispatch_protocol.md)、[user_output_protocol](user_output_protocol.md)、[overview_protocol](overview_protocol.md)、[ars_intent_map](ars_intent_map.md) |
-| wfh-ask | /wfh-ask | 查看课题进度，或咨询当前材料适合的科研路径。 | [SKILL](../../wfh-ask/SKILL.md) | [routing_protocol](routing_protocol.md)、[skills_index](skills_index.md)、[state_protocol](state_protocol.md)、[flow_template](flow_template.md) |
+| wfh | /wfh | 讨论科研设计、比较证据路线、整理方案、推进或验收研究步骤。查看课题进度、预览接手说明或恢复原工作。按需衔接 ARS 检索、写作和审稿。简短的‘继续’或‘看看进度’仅在已有科研上下文时适用。 | [SKILL](../../wfh/SKILL.md) | [dispatch_protocol](dispatch_protocol.md)、[state_protocol](state_protocol.md)、[execution_protocol](execution_protocol.md)、[routing_protocol](routing_protocol.md)、[overview_protocol](overview_protocol.md)、[ars_intent_map](ars_intent_map.md) |
 | wfh-close | /wfh-close | 按原标准和实际证据验收研究工作，更新已有课题进度。 | [SKILL](../../wfh-close/SKILL.md) | [state_protocol](state_protocol.md)、[flow_template](flow_template.md)、[tickets_template](tickets_template.md)、[ars_handoff_protocol](ars_handoff_protocol.md)、[reopen_template](reopen_template.md) |
 | wfh-grill | /wfh-grill | 讨论研究设计，比较候选方案并保存作者确认的研究决定。 | [SKILL](../../wfh-grill/SKILL.md) | [grilling_protocol](grilling_protocol.md)、[decision_classes](decision_classes.md)、[terms_template](terms_template.md)、[mdr_template](mdr_template.md)、[reopen_template](reopen_template.md) |
-| wfh-implement-spec | /wfh-implement-spec | 确认接手说明后执行并验收指定的一个研究步骤，支持演示和恢复。 | [SKILL](../../wfh-implement-spec/SKILL.md) | [state_protocol](state_protocol.md)、[tickets_template](tickets_template.md)、[ars_handoff_protocol](ars_handoff_protocol.md) |
-| wfh-next | /wfh-next | 核对前置和材料，准备一个研究步骤的接手或恢复说明。 | [SKILL](../../wfh-next/SKILL.md) | [state_protocol](state_protocol.md)、[tickets_template](tickets_template.md)、[ars_handoff_protocol](ars_handoff_protocol.md) |
 | wfh-spec | /wfh-spec | 将已有研究决定整理为正式方案或标明待确认的草稿。 | [SKILL](../../wfh-spec/SKILL.md) | [spec_template](spec_template.md)、[ars_handoff_protocol](ars_handoff_protocol.md) |
 | wfh-tickets | /wfh-tickets | 根据研究方案或审稿意见安排步骤、依赖和验收标准。 | [SKILL](../../wfh-tickets/SKILL.md) | [tickets_template](tickets_template.md)、[flow_template](flow_template.md)、[spec_template](spec_template.md) |
 

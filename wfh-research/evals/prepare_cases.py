@@ -155,7 +155,7 @@ Updated: 2026-11-13
 ## 未决问题
 无影响当前一步的未决项。
 ## 下一步
-- 命令：`/wfh-next T01`
+- 命令：`/wfh 只准备 T01 的接手说明`
 - 输入：`tasks/T01-check.md`、`data.csv`、`BRIEF.md`
 - 产出：`tasks/T01-check.md`、`tasks/assets/T01/check.md`
 - 失败时：缺文件就停下补材料，不推导真实机理。
@@ -244,7 +244,7 @@ Updated: 2026-11-13
 ## 未决问题
 回环分类与新决定尚未得到fixture角色确认。
 ## 下一步
-- 命令：`/wfh-next T01`
+- 命令：`/wfh 只准备 T01 的接手说明`
 - 输入：`tasks/T01-check.md`、`BRIEF.md`、`decisions/LEDGER.md`、`counterevidence.md`
 - 产出：`tasks/T01-check.md`
 - 失败时：解释前提不成立，先确认回环，不改上游。

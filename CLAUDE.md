@@ -84,20 +84,20 @@ python3 -I wfh-research/evals/check_outputs.py --results .scratch/ux-cases --cas
 
 ## 核心架构
 
-- **插件发现层**：`.claude-plugin/plugin.json` 与 `marketplace.json` 声明同一组九个技能目录，版本与技能列表必须同步。`check_contracts.py` 同时核对实际目录和调用角色；增减入口时需要相应更新检查。
-- **默认入口与高级入口**：`wfh/SKILL.md` 是可被自然语言触发的统一入口。七个高级入口保留 `disable-model-invocation: true`，供用户手动调用；默认入口通过 Read 加载对应实现，不自动用 Skill 调用高级入口。`wfh-research/SKILL.md` 同时设置 `user-invocable: false` 和 `disable-model-invocation: true`，只是内部共享包；按当前动作加载所需分支，不把整个包当作启动必读。
+- **插件发现层**：`.claude-plugin/plugin.json` 与 `marketplace.json` 的版本和目录清单须同步。`check_contracts.py` 同时核对实际目录和调用角色。
+- **默认入口与高级入口**：`wfh/SKILL.md` 是可被自然语言触发的统一入口，直接承接查询、接手准备、演示、分步确认和恢复。设计讨论、方案、排程和验收保留手动入口，默认入口通过 Read 加载对应实现。`wfh-research/SKILL.md` 同时设置 `user-invocable: false` 和 `disable-model-invocation: true`，供入口按需加载协议。
 - **共享协议层**：`dispatch_protocol.md` 管意图分派，`execution_protocol.md` 管执行与上下文隔离，`state_protocol.md` 管状态和验收，`ars_handoff_protocol.md` 管外部科研能力交接，`user_output_protocol.md` 管用户可见表达。入口、共享协议、模板和契约检查共同构成实现；改行为时一起核对，避免只改某个入口留下冲突规则。
-- **研究工作区层**：`FLOW.md` 汇总阶段、任务图与下一步；`BRIEF.md` 保存研究方案及主张；`TERMS.md` 和 `decisions/` 保存术语与研究决定；`tasks/` 保存步骤、产物和证据。这些是用户课题运行时文件，不是初始化插件源码仓库时应创建的文件。
-- **课题总览**：主会话在保存后按 [总览协议](wfh-research/references/overview_protocol.md)导出同名 Excel。改触发时联查默认入口、高级写入入口及状态和执行协议。
+- **研究工作区层**：新课题默认在 `BRIEF.md` 保存研究记录和下一步；正式排程增加 `FLOW.md` 与 `tasks/`。新 FLOW 只索引步骤路径，状态和证据在步骤文件。旧课题沿用原布局及决定记录。
+- **课题总览**：首次由用户明确要求时生成，随后保存记录后按[总览协议](wfh-research/references/overview_protocol.md)更新同名 Excel。总览工具另提供只读证据版本命令，供验收与复核使用。
 - **外部能力与索引层**：ARS 提供检索、写作、审稿和专业核验，本仓库不包含其生产代码。`refresh_index.py` 从本插件入口、共享文档以及显式提供的 ARS 文档生成导航与内容指纹；`skills_index.md` 是生成文件，不能手工维护，也不证明技能已被宿主加载。修改入口、共享协议、清单或索引生成器后均可能需要刷新索引。
 
 ## 修改行为时必须保留的边界
 
-- 独立小请求直接处理，不强迫创建完整课题。默认 `/wfh` 只有在用户明确要求生成方案或授权的交付目标包含方案时才衔接方案整理；单独 `/wfh-grill` 确认讨论后停下，不生成或更新 `BRIEF.md`。
-- 高级入口职责保持独立：`wfh-ask` 只读，`wfh-next` 只准备交接，`wfh-close` 只验收，`wfh-implement-spec` 确认接手摘要后只执行指定一步。单说“继续”只恢复当前步骤；明确授权的多步骤目标才接续推进。
+- 独立小请求直接处理。单独 `/wfh-grill` 止于讨论记录；只有明确要求方案或目标包含方案时才整理正式方案。单文件课题可在 BRIEF 追加讨论记录，保留正式方案和已确认历史。
+- 查询和演示只读；接手准备默认在回复中交付，明确要求保存时才更新「下一步」及总览；`wfh-close` 只验收；要求先确认接手摘要时，在确认后执行指定一步。单说“继续”只接续当前工作；明确授权的多步骤目标才接续推进。旧命令及等待记录按 `MIGRATION.md` 兼容。
 - 已有任务图时，每个 AI 可执行步骤使用全新执行子代理，返工也不复用。交接传工作区、任务文件、声明输入、产出和验收要求等指针，不粘贴材料正文或上一步对话。执行子代理只写声明产物和执行证据；主会话读取实际产物后验收并同步任务状态及 `FLOW.md`。验收子代理与执行子代理使用不同上下文。
-- 科研建议、研究者确认、证据支持是三个不同状态。交付完成与主张支持程度分开：否定结果也可以满足原定验收标准；改变研究解释或设计须走回环确认，不能静默修改上游决定。
-- 步骤文件是状态、依赖、执行方式、产出声明和验收标准的事实源，`FLOW.md` 的任务表是视图。发现两者冲突先报告原值并停写，不据此静默修复。任务状态只有 `todo/doing/done/blocked/dropped`，`partial` 是验收结果；`done` 必须有实际完成证据，`dropped` 不解锁依赖。依赖满足不等于输入、资源和研究决定已允许启动。改状态行为时联查 `state_protocol.md`、`flow_template.md`、`flow_details.md`、`tickets_template.md` 和相关入口。
+- 科研建议、研究者确认、证据支持是三个不同状态。交付完成与主张支持程度分开；否定结果也可以满足原定验收标准。样板或新证据影响后续安排时按[状态协议 §6.3](wfh-research/references/state_protocol.md#63-用证据调整后续安排)核对，改变研究解释或设计须走回环确认。
+- 步骤文件是状态、依赖、执行方式、产出声明和验收标准的事实源。新 FLOW 核对步骤索引，旧完整表核对实际重复字段。冲突报告原值并停写。步骤状态为 `todo/doing/done/blocked/dropped`；`partial` 是验收结果。已停写的执行可在同步验收后关闭记录，步骤按实际结果保留状态。已验收证据变更时暂停受影响的依赖放行。
 - 保留既有工作区路径、状态 token、任务编号和已确认验收标准；不要按 Dxx 编号猜研究决定含义，也不要强制 T01 为某种任务类型。兼容细节查 `MIGRATION.md` 和状态协议。
 - ARS 的模式、输入要求、阈值与必要确认以实际版本原文为准。源码索引基线见 `skills_index.md`，实际调用以宿主加载记录和产物为证。维护操作仅修改本仓库。
 - 面向科研用户时遵循 `user_output_protocol.md`：中文说明实际进度、缺件和下一步，文件路径附中文用途，内部状态与协议术语不直接倾倒给用户。

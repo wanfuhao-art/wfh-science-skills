@@ -27,7 +27,9 @@ class ContractChecks(unittest.TestCase):
         self.assertEqual(entries[0]['version'], plugin['version'])
         self.assertEqual(set(plugin['skills']), {
             './' + p.parent.name for p in ROOT.glob('wfh*/SKILL.md')})
-        self.assertEqual(len(plugin['skills']), 9)
+        self.assertEqual(set(plugin['skills']), {
+            './wfh', './wfh-close', './wfh-grill', './wfh-research', './wfh-spec', './wfh-tickets',
+        })
 
     def test_invocation_boundaries(self):
         for path in ROOT.glob('wfh*/SKILL.md'):
@@ -100,7 +102,7 @@ class ContractChecks(unittest.TestCase):
         self.assertIn('若同一已授权目标需要后续任务', execution)
         self.assertIn('没有清楚目标的“继续”只恢复当前任务', execution)
         self.assertIn('原生必需确认', execution)
-        self.assertIn('高级入口止于指定步骤', execution)
+        self.assertIn('明确只执行一步时止于指定步骤', execution)
 
     def test_grill_has_no_spec_loading_dependency(self):
         # A manual discussion entry must not acquire a dependency on the
@@ -135,7 +137,7 @@ class ContractChecks(unittest.TestCase):
         task = self.ref('tickets_template')
         self.assertIn('每条任务一个全新的执行上下文', task)
         self.assertIn('不复用执行子代理', task)
-        for name in ('wfh', 'wfh-implement-spec', 'wfh-next', 'wfh-close', 'wfh-tickets'):
+        for name in ('wfh', 'wfh-close', 'wfh-tickets'):
             self.assertIn('子代理', self.text(name + '/SKILL.md'), name)
 
     def test_all_execution_paths_check_existing_work_before_launch(self):
@@ -146,7 +148,7 @@ class ContractChecks(unittest.TestCase):
         self.assertIn('pending.json', gate)
         self.assertIn('任务与 FLOW 都是 todo', gate)
         self.assertIn('任务为 doing', gate)
-        self.assertIn('未核实的启动尝试', gate)
+        self.assertIn('存在启动证据或未核实尝试', gate)
         self.assertIn('starting / waiting', gate)
         self.assertIn('宿主不可查、标识缺失或结果仍未知则停止生产', gate)
         self.assertIn('先按状态协议 §6 验收或补未完成的同步', gate)
@@ -155,13 +157,13 @@ class ContractChecks(unittest.TestCase):
         self.assertLess(default.index('先通过 §3.1'), default.index('交给新的执行子代理'))
         self.assertIn('恢复先通过 §3.1', execution)
         self.assertNotIn('独立会话启动时，每次真实启动前先读 pending', execution)
-        for name in ('wfh', 'wfh-implement-spec'):
-            self.assertIn('§3.1', self.text(name + '/SKILL.md'))
+        self.assertIn('§3.1', self.text('wfh/SKILL.md'))
         state = self.ref('state_protocol')
         self.assertIn('已有等待记录、步骤记录和宿主事实', state)
         self.assertIn('禁止签发新启动说明', state.split('## 5. next：', 1)[1].split('## 6. close：', 1)[0])
         self.assertNotIn('启动前把目标任务与 FLOW 同步为 doing', execution)
-        self.assertIn('拿到实际启动依据后才同步任务与 FLOW 为 doing', execution)
+        self.assertIn('拿到实际启动依据后才把步骤记录为 doing', execution)
+        self.assertIn('只有旧版完整表同步该步骤的 doing 状态', execution)
 
     def test_handoff_carries_current_authorization_and_read_limits(self):
         state = self.ref('state_protocol')
@@ -182,14 +184,14 @@ class ContractChecks(unittest.TestCase):
         self.assertIn('task_id、task_file 及工作区', close)
         self.assertIn('是否结束无法确认时，只读复核', close)
         self.assertIn('只有步骤完成记录可追溯的默认子代理', close)
-        self.assertIn('目标没有待核实的执行记录时按普通验收处理', close)
+        self.assertIn('停写已核实或没有待核实的执行记录时', close)
         self.assertLess(close.index('此时无需读取其他步骤和产出'), close.index('核对图、视图及依赖'))
-        self.assertIn('仅在目标任务和 FLOW 同步成功且一致后', close)
-        self.assertIn('partial / blocked 保持未关闭', close)
-        self.assertIn('身份或内容自核对后变化', close)
+        self.assertIn('原执行确认停止写入，且目标任务和 FLOW 同步成功并一致后', close)
+        self.assertIn('`partial` / `blocked` 同样关闭执行记录', close)
+        self.assertIn('身份或内容变化', close)
         self.assertIn('恢复只补未完成的收尾', close)
         self.assertIn('不改其他任务的记录', close)
-        self.assertIn('按 §6 第9项收尾', self.text('wfh-close/SKILL.md'))
+        self.assertIn('对匹配的等待记录收尾', self.text('wfh-close/SKILL.md'))
         self.assertIn('状态协议 §6 第1、9项', self.ref('execution_protocol'))
 
     def test_state_writer_is_unambiguous(self):
@@ -246,6 +248,8 @@ class ContractChecks(unittest.TestCase):
             'bare-continue-does-not-authorize-sibling-tasks',
             'default-resume-checks-existing-execution-before-launch',
             'short-followup-uses-active-context',
+            'consolidated-entry-preserves-legacy-action-boundaries',
+            'distinguish-explanations-and-align-mixed-evidence',
         }.issubset({case['name'] for case in data['evals']}))
         isolation = next(case for case in data['evals']
                          if case['name'] == 'one-task-one-fresh-execution-context')

@@ -139,4 +139,6 @@ claude plugin uninstall academic-research-skills@academic-research-skills
 
 ## Codex 安装 wfh 技能文件
 
-在装有 Node.js 和 Git 的电脑上，从研究项目根目录执行 [首页的 Codex 安装命令](../README.md#codex)。需要供个人所有项目使用时可加 `--global`。新会话通过 `$wfh` 进入。应安装完整九个目录，单独安装或复制 `wfh/` 会缺少 `wfh-research/references/` 等同级文件。已验证项目级复制安装与包内路径；完整的 ARS 配套流程请使用 Claude Code。
+在装有 Node.js 和 Git 的电脑上，从研究项目根目录执行 [首页的 Codex 安装命令](../README.md#codex)。需要供个人所有项目使用时可加 `--global`。六个目录一同安装以保留同级引用。新会话通过 `$wfh` 进入。完整的 ARS 配套流程请使用 Claude Code。
+
+从旧版复制安装升级时，若 `.agents/skills/`（项目级）或原全局安装目录仍有 `wfh-ask/`、`wfh-next/`、`wfh-implement-spec/`，移除这三个技能副本后重开会话。课题目录中的 `.wfh-implement-spec/` 用于恢复原执行，应保留。新用法见 [迁移说明](../MIGRATION.md)。
