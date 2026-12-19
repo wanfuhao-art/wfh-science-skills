@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "name": "empirical-stats",
+  "title": "实证统计与消融实验",
+  "title_en": "Empirical Statistics & Ablation",
+  "domain": "empirical-science",
+  "version": "1.0.0",
+  "summary": "实验科学、生物/社科统计与小型 ML 消融研究的必需报告字段与审稿人 2 陷阱清单。",
+  "keywords": [
+    "statistics",
+    "p-value",
+    "effect size",
+    "confidence interval",
+    "pseudoreplication",
+    "ablation",
+    "data leakage",
+    "实证统计",
+    "效应量",
+    "消融实验",
+    "数据泄漏"
+  ],
+  "required_reporting_fields": [
+    "实验单位（experimental unit）定义与精确样本量 n（明确排除技术重复/伪重复）",
+    "随机化、盲法、分组分层与纳入/排除标准（及事后剔除说明）",
+    "数据划分（train/val/test 或交叉验证）及防数据泄漏检查（如按受试者/时间/批次切分）",
+    "随机种子、超参数调优预算与强基线对等性（baseline parity）说明",
+    "效应量、95% 置信区间（CI）与检验前提检查（正态性、方差齐性、独立性）",
+    "多重假设检验校正方法（FDR/Holm/Bonferroni）及预注册/探索性分析区分",
+    "缺失值处理策略、灵敏度分析与数据、分析程序的版本记录"
+  ],
+  "reviewer2_traps": [
+    "将同一受试者/批次/样品的多次重复测量当成独立样本（伪重复，pseudoreplication），虚增自由度与显著性。",
+    "仅报 p < 0.05 而缺效应量、置信区间与检验前提核对，把统计显著混同为实际重要。",
+    "多指标、多子组或多次调参未做多重检验校正，也未区分探索性发现与预注册确证分析（HARKing/p-hacking）。",
+    "归一化、特征选择、插补或超参调优在划分 train/test 前完成，导致隐性数据泄漏（data leakage）。",
+    "ML 消融实验仅跑单次随机种子，或对新方法精调预算而给基线默认参数（不公平对比）。",
+    "直接删除缺失值或异常值未报告剔除比例与原因，未做敏感性分析验证结论稳健性。",
+    "在观察性数据或未控混杂因素条件下使用因果措辞（如“证明导致”“提升源于”）。"
+  ],
+  "files": {
+    "checklist.md": "checklist.md",
+    "brief_extension.md": "brief_extension.md",
+    "terms_seed.md": "terms_seed.md"
+  }
+}

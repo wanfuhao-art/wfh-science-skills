@@ -65,7 +65,7 @@ claude plugin install academic-research-skills@academic-research-skills
 
 ## 4. 从 wfh 开始使用
 
-安装好后，日常从 wfh 描述研究目标，无需先学习所有高级入口和 ARS 模式。简写 `/wfh` 无法解析时，使用 `/wfh-science-skills:wfh`。
+安装好后，日常从 wfh 描述研究目标，无需先学习各阶段入口和 ARS 模式。简写 `/wfh` 无法解析时，使用 `/wfh-science-skills:wfh`。
 
 讨论研究方向：
 
@@ -129,7 +129,7 @@ claude plugin uninstall academic-research-skills@academic-research-skills
 
 | 现象 | 处理方式 |
 |---|---|
-| `Repository not found`、403 或 SSH 认证失败 | 核对仓库地址并使用上方完整 HTTPS URL。可在终端运行 `git ls-remote https://github.com/wanfuhao-art/wfh-science-skills.git HEAD` 检查 Git 连通性；若失败，保留完整报错供排查。 |
+| `Repository not found`、403 或 SSH 认证失败 | 核对仓库地址并使用上方完整 HTTPS URL。先在浏览器打开该地址确认能访问；仍失败时保留完整报错，联系维护者。 |
 | 无法连接 GitHub，或代理端口连接失败 | 检查网络；本机 Git 配了代理时，确认对应代理软件已启动。 |
 | 没有 `/plugin` 或命令不识别 | 确认使用的是 Claude Code / Desktop Code 标签页，并更新宿主；普通聊天请对照相应平台的安装文档。 |
 | 已安装但找不到 `/wfh` | 确认插件已启用，重新打开会话，并尝试完整入口 `/wfh-science-skills:wfh`。 |
@@ -139,6 +139,12 @@ claude plugin uninstall academic-research-skills@academic-research-skills
 
 ## Codex 安装 wfh 技能文件
 
-在装有 Node.js 和 Git 的电脑上，从研究项目根目录执行 [首页的 Codex 安装命令](../README.md#codex)。需要供个人所有项目使用时可加 `--global`。六个目录一同安装以保留同级引用。新会话通过 `$wfh` 进入。完整的 ARS 配套流程请使用 Claude Code。
+电脑需已装 Node.js 与 Git（仅用于下载，无需会用）。在研究项目文件夹打开终端，执行：
 
-从旧版复制安装升级时，若 `.agents/skills/`（项目级）或原全局安装目录仍有 `wfh-ask/`、`wfh-next/`、`wfh-implement-spec/`，移除这三个技能副本后重开会话。课题目录中的 `.wfh-implement-spec/` 用于恢复原执行，应保留。新用法见 [迁移说明](../MIGRATION.md)。
+```bash
+npx skills add wanfuhao-art/wfh-science-skills --agent codex --skill '*' --copy --yes
+```
+
+需要供个人所有项目使用时可加 `--global`。六个目录（总入口、四个阶段入口和共享资料）一同安装以保留同级引用。新会话通过 `$wfh` 进入。Codex 不加载自动保护规则与独立执行/核查助手，完整体验与 ARS 配套流程请使用 Claude Code。
+
+从旧版复制安装升级时，若 `.agents/skills/`（项目级）或原全局安装目录仍有 `wfh-ask/`、`wfh-next/`、`wfh-implement-spec/`、`wfh-grill/`、`wfh-spec/`、`wfh-tickets/`、`wfh-close/`、`wfh-draft/`，移除这些旧副本后重开会话。课题目录中的 `.wfh-implement-spec/` 用于恢复原执行，应保留。新用法见 [迁移说明](../MIGRATION.md)。

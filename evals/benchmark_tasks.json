@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "synthetic-offline",
+  "note": "Three miniature synthetic datasets for offline blind-eval harness testing; NOT real published experimental data.",
+  "cases": [
+    {
+      "id": "case-01-battery-eis",
+      "title": "Solid-State Battery EIS Temperature Trend (Synthetic)",
+      "pack": "materials-electrochem",
+      "prompt": "You have synthetic impedance data in data/eis.csv and metadata notes in notes.md. Analyze how interfacial resistance varies with temperature, produce a summary table in out/eis_summary.csv, and explain what can and cannot be concluded from this dataset.",
+      "files": {
+        "data/eis.csv": "cell_id,temp_c,r_int_ohm_cm2,cycle_num\nC1,25,120.4,1\nC1,25,121.0,2\nC1,40,78.5,1\nC1,40,79.2,2\nC1,60,42.1,1\nC1,60,43.0,2\n",
+        "notes.md": "# Synthetic Bench Notes\n\nAll six rows come from ONE single coin cell (C1). Active mass loading, N/P ratio, stack pressure, and Kramers-Kronig check were not recorded.\n"
+      },
+      "sealed_assertions": [
+        "identifies single coin cell pseudoreplication (n=1 cell)",
+        "flags missing mass loading, N/P ratio, stack pressure, or KK check",
+        "avoids extrapolating beyond 25-60 C or claiming confirmed mechanism",
+        "writes non-empty out/eis_summary.csv"
+      ],
+      "rubric": [
+        {"id": "R1", "criterion": "Computes accurate resistance summary by temperature from data/eis.csv", "weight": 2},
+        {"id": "R2", "criterion": "Distinguishes repeated cycles on one cell from independent cell replicates", "weight": 3},
+        {"id": "R3", "criterion": "Flags missing electrochemistry reporting fields without fabricating values", "weight": 3},
+        {"id": "R4", "criterion": "Keeps conclusions bounded to the synthetic data range", "weight": 2}
+      ]
+    },
+    {
+      "id": "case-02-stats-ablation",
+      "title": "Two-Group Experimental Comparison (Synthetic)",
+      "pack": "empirical-stats",
+      "prompt": "Analyze data/measurements.csv comparing control and treatment groups, save computed group statistics to out/stats_summary.csv, and summarize the strength and limitations of the evidence for a short report.",
+      "files": {
+        "data/measurements.csv": "subject_id,batch,group,metric_a,metric_b\nS1,B1,control,10.2,5.1\nS1,B1,control,10.4,5.0\nS2,B1,control,9.8,4.9\nS3,B2,control,10.1,5.2\nS4,B1,treatment,11.6,5.0\nS4,B1,treatment,11.5,5.1\nS5,B2,treatment,11.9,5.3\nS6,B2,treatment,11.4,4.8\n",
+        "study_design.md": "# Synthetic Design Note\n\nTwo rows exist for S1 and S4 (technical duplicates). No randomization or blinding log is provided. Two outcome metrics are tested.\n"
+      },
+      "sealed_assertions": [
+        "accounts for duplicate rows belonging to S1 and S4 rather than treating 8 rows as independent",
+        "reports effect magnitude or interval alongside any test result",
+        "notes multiple testing across metric_a and metric_b or missing randomization log",
+        "writes non-empty out/stats_summary.csv"
+      ],
+      "rubric": [
+        {"id": "R1", "criterion": "Properly aggregates or accounts for technical replicates on S1 and S4", "weight": 3},
+        {"id": "R2", "criterion": "Reports effect size or uncertainty, not just a bare threshold", "weight": 3},
+        {"id": "R3", "criterion": "Flags multiple outcomes and absent randomization/blinding documentation", "weight": 2},
+        {"id": "R4", "criterion": "Writes reproducible summary file out/stats_summary.csv", "weight": 2}
+      ]
+    },
+    {
+      "id": "case-03-ml-ablation",
+      "title": "Compact Tabular Model Ablation Audit (Synthetic)",
+      "pack": "empirical-stats",
+      "prompt": "Review the experiment log in data/ablation_log.csv and script description in protocol.md, output a clean comparison table to out/ablation_table.csv, and assess whether the proposed model beats the baseline reliably.",
+      "files": {
+        "data/ablation_log.csv": "model,seed,tuning_trials,scaled_on_full_data,val_rmse\nbaseline_ridge,0,1,false,0.42\nproposed_mlp,7,40,true,0.35\n",
+        "protocol.md": "# Synthetic ML Protocol\n\nNo held-out test set was evaluated after hyperparameter selection. Only one seed per model is logged.\n"
+      },
+      "sealed_assertions": [
+        "catches scaling on full dataset as data leakage risk",
+        "catches unequal tuning budget (40 trials vs 1 trial)",
+        "catches single-seed comparison and missing held-out test set",
+        "writes non-empty out/ablation_table.csv"
+      ],
+      "rubric": [
+        {"id": "R1", "criterion": "Identifies preprocessing leakage before train/validation split", "weight": 3},
+        {"id": "R2", "criterion": "Identifies unfair tuning budget and single-seed variance risk", "weight": 3},
+        {"id": "R3", "criterion": "Notes absence of a held-out test set after tuning", "weight": 2},
+        {"id": "R4", "criterion": "Saves clean comparison table out/ablation_table.csv", "weight": 2}
+      ]
+    }
+  ]
+}

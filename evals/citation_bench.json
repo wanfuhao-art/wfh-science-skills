@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "offline-mock",
+  "note": "Offline mock citation benchmark with 6 valid, 2 fabricated 404, 1 metadata mismatch, and 1 retracted entry.",
+  "entries": [
+    {
+      "key": "valid1",
+      "title": "Solid Electrolyte Interphase Stability at Low Temperature",
+      "author": "Zhang, Wei",
+      "year": "2023",
+      "doi": "10.1000/bench.valid.1",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.valid.1", "title": ["Solid Electrolyte Interphase Stability at Low Temperature"], "author": [{"family": "Zhang", "given": "Wei"}], "published-print": {"date-parts": [[2023]]}}}}
+    },
+    {
+      "key": "valid2",
+      "title": "Impedance Spectroscopy Best Practices for Battery Research",
+      "author": "Li, Ming",
+      "year": "2022",
+      "doi": "10.1000/bench.valid.2",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.valid.2", "title": ["Impedance Spectroscopy Best Practices for Battery Research"], "author": [{"family": "Li", "given": "Ming"}], "issued": {"date-parts": [[2022]]}}}}
+    },
+    {
+      "key": "valid3",
+      "title": "Reducing Pseudoreplication in Laboratory Catalysis",
+      "author": "Smith, Alice",
+      "year": "2021",
+      "doi": "10.1000/bench.valid.3",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.valid.3", "title": ["Reducing Pseudoreplication in Laboratory Catalysis"], "author": [{"family": "Smith", "given": "Alice"}], "published-online": {"date-parts": [[2021]]}}}}
+    },
+    {
+      "key": "valid4",
+      "title": "Data Leakage Patterns in Small-Sample Machine Learning",
+      "author": "Chen, Bo",
+      "year": "2024",
+      "doi": "10.1000/bench.valid.4",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.valid.4", "title": ["Data Leakage Patterns in Small-Sample Machine Learning"], "author": [{"family": "Chen", "given": "Bo"}], "issued": {"date-parts": [[2024]]}}}}
+    },
+    {
+      "key": "valid5",
+      "title": "OpenAlex Only Indexed Battery Dataset",
+      "author": "Zhao, Mei",
+      "year": "2023",
+      "doi": "10.1000/bench.valid.5",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 404, "payload": null},
+      "mock_openalex": {"status": 200, "payload": {"doi": "https://doi.org/10.1000/bench.valid.5", "title": "OpenAlex Only Indexed Battery Dataset", "authorships": [{"author": {"display_name": "Mei Zhao"}}], "publication_year": 2023, "is_retracted": false}}
+    },
+    {
+      "key": "valid6",
+      "title": "Reproducible Plotting Pipelines for Electrochemistry",
+      "author": "Wang, Lin",
+      "year": "2020",
+      "doi": "10.1000/bench.valid.6",
+      "expected_status": "verified",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.valid.6", "title": ["Reproducible Plotting Pipelines for Electrochemistry"], "author": [{"family": "Wang", "given": "Lin"}], "issued": {"date-parts": [[2020]]}}}}
+    },
+    {
+      "key": "fake1",
+      "title": "Hallucinated Room-Temperature Superconductor Battery",
+      "author": "Ghost, Author",
+      "year": "2025",
+      "doi": "10.1000/bench.fake.1",
+      "expected_status": "not_found",
+      "mock_crossref": {"status": 404, "payload": null},
+      "mock_openalex": {"status": 404, "payload": null}
+    },
+    {
+      "key": "fake2",
+      "title": "Fabricated Reference Without Real Record",
+      "author": "Nobody, Jane",
+      "year": "2024",
+      "doi": "10.1000/bench.fake.2",
+      "expected_status": "not_found",
+      "mock_crossref": {"status": 404, "payload": null},
+      "mock_openalex": {"status": 404, "payload": null}
+    },
+    {
+      "key": "mismatch1",
+      "title": "Claimed Title About Lithium Sulfide Cathodes",
+      "author": "Liu, Yang",
+      "year": "2019",
+      "doi": "10.1000/bench.mismatch.1",
+      "expected_status": "mismatch",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.mismatch.1", "title": ["Unrelated Study of Urban Traffic Flow"], "author": [{"family": "Liu", "given": "Yang"}], "issued": {"date-parts": [[2024]]}}}}
+    },
+    {
+      "key": "retracted1",
+      "title": "Withdrawn Electrolysis Benchmark Study",
+      "author": "Gao, Fei",
+      "year": "2021",
+      "doi": "10.1000/bench.retracted.1",
+      "expected_status": "retracted",
+      "mock_crossref": {"status": 200, "payload": {"message": {"DOI": "10.1000/bench.retracted.1", "title": ["Withdrawn Electrolysis Benchmark Study"], "author": [{"family": "Gao", "given": "Fei"}], "issued": {"date-parts": [[2021]]}, "update-to": [{"type": "retraction"}]}}}
+    }
+  ]
+}

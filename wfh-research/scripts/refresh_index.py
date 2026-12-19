@@ -12,12 +12,14 @@ from urllib.parse import quote
 WFH_SUPPORT = {
     'wfh': ('dispatch_protocol.md', 'state_protocol.md', 'execution_protocol.md',
             'routing_protocol.md', 'overview_protocol.md', 'ars_intent_map.md'),
-    'wfh-grill': ('grilling_protocol.md', 'decision_classes.md', 'terms_template.md',
-                  'mdr_template.md', 'reopen_template.md'),
-    'wfh-spec': ('spec_template.md', 'ars_handoff_protocol.md'),
-    'wfh-tickets': ('tickets_template.md', 'flow_template.md', 'spec_template.md'),
-    'wfh-close': ('state_protocol.md', 'flow_template.md', 'tickets_template.md',
-                  'ars_handoff_protocol.md', 'reopen_template.md'),
+    'wfh-design': ('grilling_protocol.md', 'decision_classes.md', 'grilling_tree.md',
+                   'terms_template.md', 'mdr_template.md', 'reopen_template.md'),
+    'wfh-plan': ('spec_template.md', 'tickets_template.md', 'flow_template.md',
+                 'overview_protocol.md'),
+    'wfh-experiment': ('execution_protocol.md', 'state_protocol.md', 'ars_handoff_protocol.md',
+                       'reopen_template.md'),
+    'wfh-writing': ('spec_template.md', 'terms_template.md', 'ars_intent_map.md',
+                    'ars_handoff_protocol.md', 'integrity_selfcheck.md'),
 }
 
 
@@ -43,7 +45,7 @@ def registry_rows(text):
     rows, section, table = [], None, False
     for line in text.splitlines():
         if line.startswith('## '):
-            section = re.match(r'## ([a-z][a-z-]+)\s+\(', line)
+            section = re.match(r'## ([a-z][a-z0-9-]*)\s+\(', line)
             section = section[1] if section else None
             table = False
         if section and line.startswith('| Mode |'):
@@ -63,9 +65,13 @@ def registry_rows(text):
     diagnostics = []
     if declared and int(declared[1]) != len(rows):
         diagnostics.append(f'INDEX_INVALID: declared {declared[1]} modes, actual {len(rows)}')
-    headings = re.findall(r'^## ([a-z][a-z-]+)\s+\(([^\n]+)\)', text, re.M)
+    headings = re.findall(r'^## ([a-z][a-z0-9-]*)\s+\(([^\n]+)\)', text, re.M)
     for skill, counts in headings:
-        expected = sum(map(int, re.findall(r'\b\d+\b', counts)))
+        unit_counts = re.findall(
+            r'\b(\d+)\s*(?:modes?|entries|entry|pipelines?|core|review|optional|auxiliary|extra|submodes?|个模式|模式)\b',
+            counts, re.I,
+        )
+        expected = sum(map(int, unit_counts)) if unit_counts else sum(map(int, re.findall(r'\b\d+\b', counts)))
         actual = sum(r[0] == skill for r in rows)
         if expected != actual:
             diagnostics.append(f'INDEX_INVALID: {skill} declared {expected}, actual {actual}')
@@ -74,6 +80,7 @@ def registry_rows(text):
 
 def build(skills, ars, output):
     sources, diagnostics = {}, []
+    ars_resolved = ars.resolve() if ars is not None else None
 
     def logical(path):
         if path == Path(__file__).resolve():
@@ -208,8 +215,14 @@ def build(skills, ars, output):
         # support files invalidate the cache even when registry descriptions do not.
         for directory in ['shared'] + list(dict.fromkeys(r[0] for r in rows)):
             for path in sorted((ars / directory).rglob('*.md')):
+                if not path.resolve().is_relative_to(ars_resolved):
+                    diagnostics.append(f'INDEX_INVALID: {logical(path)}: symlink escapes ARS root')
+                    continue
                 read(path)
         for path in sorted((ars / 'commands').glob('*.md')):
+            if not path.resolve().is_relative_to(ars_resolved):
+                diagnostics.append(f'INDEX_INVALID: {logical(path)}: symlink escapes ARS root')
+                continue
             text = read(path)
             if text is None:
                 continue
@@ -218,7 +231,7 @@ def build(skills, ars, output):
             except ValueError as exc:
                 diagnostics.append(f'INDEX_INVALID: {logical(path)}: {exc}')
                 continue
-            target = re.search(r'skill:\s*"(?:academic-research-skills|wfh-science-skills):([a-z-]+)"', text)
+            target = re.search(r'skill:\s*"(?:academic-research-skills|wfh-science-skills):([a-z][a-z0-9-]*)"', text)
             if not target:
                 continue
             skill = target[1]
@@ -258,7 +271,7 @@ def build(skills, ars, output):
              '仅定位，不证明已读取、已加载、已验证或研究已执行。推荐前读取目标 SKILL 与模式要求的支持文件。', '',
              f'- 来源 ARS：`{ars_identity}`；运行时显式提供当前根，不保存安装路径。',
              f'- ARS 状态：{"LOCATED（宿主加载状态另查）" if available else "ARS_NOT_AVAILABLE"}',
-             f'- 实际 ARS 模式记录：{len(rows)}；wfh 执行入口：{len(wfh)}（默认 1，高级 {max(0, len(wfh)-1)}）；可读入口：{sum("UNAVAILABLE" not in r for r in wfh_rows)}',
+             f'- 实际 ARS 模式记录：{len(rows)}；wfh 执行入口：{len(wfh)}（默认 1，阶段 {max(0, len(wfh)-1)}）；可读入口：{sum("UNAVAILABLE" not in r for r in wfh_rows)}',
              f'- 来源指纹 SHA-256：`{digest.hexdigest()}`；输入文件：{len(sources)}',
              f'- 刷新 / 只读检查：{link(package / "references/routing_protocol.md", "路由协议")}；工具：{link(package / "scripts/refresh_index.py", "refresh_index.py")}',
              '', '## 诊断', '', *(diagnostics or ['OK：已按当前来源生成；每次咨询仍需 --check。']), '',
@@ -288,12 +301,12 @@ def main():
     content, diagnostics = build(skills, ars, output)
     for message in diagnostics:
         print(message, file=sys.stderr)
-    previous = output.read_text() if output.is_file() else None
+    previous = output.read_text(encoding='utf-8') if output.is_file() else None
     if args.check:
         print('INDEX_CURRENT' if previous == content else 'INDEX_STALE: refresh required; no files written')
         return 2 if diagnostics else int(previous != content)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(content)
+    output.write_text(content, encoding='utf-8')
     print(f'INDEX_REFRESHED: {output}')
     return 2 if diagnostics else 0
 

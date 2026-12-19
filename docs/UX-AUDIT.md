@@ -49,7 +49,7 @@
 | [wfh-implement-spec](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-implement-spec/SKILL.md) | 241 | 是 |
 | [wfh-research](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-research/SKILL.md) | 25 | 否 |
 
-原 README 的快速开始正文只有 **7 行**，已经满足 ≤15 行的数字要求，却列出五次命令调用、四种不同命令。问题在用户要自行判断流程，不在快速开始已经超长。依据：[README](../README.md:52)。
+原 README 的快速开始正文只有 **7 行**，已经满足 ≤15 行的数字要求，却列出五次命令调用、四种不同命令。问题在用户要自行判断流程，不在快速开始已经超长。依据：[README](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/README.md#L52)。
 
 ### 2.2 术语频次与真正的暴露位置
 
@@ -72,7 +72,7 @@
 
 频次用于定位，不用作简单删除指标。历史规格和内部状态可以保留原词；需要消除的是用户可见描述、默认报告、错误提示、确认文本与被原样展示的执行提示词中的暴露，例如：
 
-- README 直接展示 `ARS_NOT_AVAILABLE`，还要求用户看 frontier，见 [README:31](../README.md:31)、[README:69](../README.md:69)。
+- README 直接展示 `ARS_NOT_AVAILABLE`，还要求用户看 frontier，见 [README:31](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/README.md#L31)、[README:69](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/README.md#L69)。
 - 入口 description 已含内部词，可能在用户选择技能时出现，见 [wfh-ask:3](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-ask/SKILL.md#L3)、[wfh-tickets:3](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-tickets/SKILL.md#L3)。
 - 状态报告明令输出 `graph_valid`、`startability`、doing 与诊断标记，见 [wfh-ask:38](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-ask/SKILL.md#L38)。
 - 确认门让用户核对“claim ledger、FINER、交接缝”，见 [wfh-spec:162](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-spec/SKILL.md#L162)；步骤确认还展示拓扑序和执行元数据，见 [wfh-tickets:178](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-tickets/SKILL.md#L178)。
@@ -100,7 +100,7 @@
 
 **交接协议不是无用审计内容。** 92 行中确有来源判定、内容预检、普通输入与内部链的区分和接收证明要求，见 [交接协议:8](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-research/references/ars_handoff_protocol.md#L8)、[交接协议:25](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-research/references/ars_handoff_protocol.md#L25)、[交接协议:63](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-research/references/ars_handoff_protocol.md#L63)。应按输入来源分支加载，并把用户反馈翻译成人话，不应为简洁删除原有门禁。
 
-**两个插件是生产能力的安装边界；Python 要按用途说明。** README 明说 Python 3 仅供索引脚本，见 [README:84](../README.md:84)。wfh 的盘问、方案整理和本地查进度不应因未安装 ARS 全部停摆；现有盘问也明确不需要 ARS，见 [wfh-grill:179](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-grill/SKILL.md#L179)。ARS 的具体生产分支仍可能需要解释器、转换工具等，不能承诺所有操作都无需 Python。
+**两个插件是生产能力的安装边界；Python 要按用途说明。** README 明说 Python 3 仅供索引脚本，见 [README:84](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/README.md#L84)。wfh 的盘问、方案整理和本地查进度不应因未安装 ARS 全部停摆；现有盘问也明确不需要 ARS，见 [wfh-grill:179](https://github.com/wanfuhao-art/wfh-science-skills/blob/4105918de626c0c7c118534b07cd60348f511763/wfh-grill/SKILL.md#L179)。ARS 的具体生产分支仍可能需要解释器、转换工具等，不能承诺所有操作都无需 Python。
 
 ### 2.5 索引不可移植：已实际复核
 

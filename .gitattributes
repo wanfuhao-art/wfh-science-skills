@@ -1,3 +1,5 @@
-# 仓库维护上下文不属于插件运行内容，发布归档不携带。
+# 仓库维护文档与评估脚本不属于插件运行内容，发布归档不携带。
 /AGENTS.md export-ignore
 /CLAUDE.md export-ignore
+/docs export-ignore
+/evals export-ignore

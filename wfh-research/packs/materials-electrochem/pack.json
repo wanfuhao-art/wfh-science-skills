@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "materials-electrochem",
+  "title": "材料与电化学",
+  "title_en": "Materials & Electrochemistry",
+  "domain": "materials-science",
+  "version": "1.0.0",
+  "summary": "固态电池、锂/钠电池及电催化实验与表征的必需报告字段与审稿人 2 陷阱清单。",
+  "keywords": [
+    "battery",
+    "solid-state electrolyte",
+    "EIS",
+    "electrocatalysis",
+    "overpotential",
+    "Coulombic efficiency",
+    "电化学",
+    "固态电池",
+    "阻抗谱",
+    "电催化"
+  ],
+  "required_reporting_fields": [
+    "活性物质载量（active mass loading, mg/cm²）与面容量",
+    "正负极容量配比（N/P ratio）与电解液用量（E/S 或 μL/mAh）",
+    "电压窗口（V vs Li/Li+ 或参比电极）、倍率（C-rate）或电流密度（mA/cm²）",
+    "测试温度（°C）、压力条件（MPa，固态电池适用）与电池构型（扣电/软包/三电极）",
+    "参比电极校准方式、iR 补偿比例（手动/自动）与电化学活性面积（ECSA）归一化依据",
+    "独立电池/电极重复数 n（区别于单颗电池的循环圈数）与库仑效率（CE）",
+    "EIS 频率范围、扰动幅值、等效电路物理依据及 Kramers–Kronig (KK) 检验结果"
+  ],
+  "reviewer2_traps": [
+    "仅报高倍率比容量或首圈性能，未给活性载量、N/P 比与电解液过量倍数（无法评估工程可比性）。",
+    "把单颗电池的数百圈循环当成统计重复，或未报告独立重复电池数 n 与离散度。",
+    "电催化未说明参比电极校准（如 RHE 转换）、iR 补偿比例或未用几何面积与 ECSA 双重归一化。",
+    "EIS 等效电路随意增减 RC/CPE 元件以降低残差，未做 Kramers–Kronig 线性稳态校验或物理归属说明。",
+    "非原位（ex-situ）拆解表征推断界面反应机理，未排除空气暴露、清洗溶剂残留或取样位置偏差。",
+    "仅以平均容量保持率断言“更稳定”，忽略低载量、浅充放或电压极化掩盖的库仑效率损失与短路风险。",
+    "对比文献指标时未对齐测试温度、堆栈压力、电压窗口与截止条件，直接做跨文献数值排名。"
+  ],
+  "files": {
+    "checklist.md": "checklist.md",
+    "brief_extension.md": "brief_extension.md",
+    "terms_seed.md": "terms_seed.md"
+  }
+}

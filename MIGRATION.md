@@ -1,4 +1,17 @@
-# 4.0.0（未发布）：查询、接手与分步执行并入 `/wfh`
+# 4.0.0（未发布）：按研究阶段合并为 1 + 4 个入口
+
+入口改为一个总入口加四个研究阶段，命名与说明只用科研语言。旧课题文件、编号与确认记录全部沿用，无需改动。
+
+| 原入口 | 改用 |
+|---|---|
+| `/wfh-grill` | `/wfh-design`（选题与设计） |
+| `/wfh-spec`、`/wfh-tickets` | `/wfh-plan`（研究方案与步骤安排） |
+| `/wfh-close` | `/wfh-experiment`（实验推进与验收） |
+| `/wfh-draft` | `/wfh-writing`（写作与投稿） |
+
+计算记录不再采集软件版本管理信息；独立执行助手直接在课题文件夹内工作，不再要求课题文件夹处于版本管理之下。`FLOW.md` 中的旧命令名仍可作为动作线索读取。
+
+## 4.0.0 早期改动：查询、接手与分步执行并入 `/wfh`
 
 新课题获授权保存时先用一份 `BRIEF.md`。正式排程再建 `FLOW.md` 与 `tasks/`；新 FLOW 只登记步骤编号及路径。已有完整任务表照原列读取和同步。原研究决定、术语、验收标准与编号沿用，单文件课题也可以按需生成 Excel 总览。
 
@@ -14,7 +27,7 @@
 | `/wfh-implement-spec T03` | `/wfh 给我看 T03 的接手说明，等我确认后只做这一步` |
 | `/wfh-implement-spec --dry-run` | `/wfh 先演示，不写文件` |
 | `/wfh-implement-spec --resume` | `/wfh 恢复上次等待的工作` |
-| `/wfh-implement-spec --close T03` | `/wfh 只验收 T03` 或 `/wfh-close T03` |
+| `/wfh-implement-spec --close T03` | `/wfh 只验收 T03` 或 `/wfh-experiment 验收 T03` |
 
 已有课题可直接继续。`FLOW.md` 中的旧命令仍作为动作线索读取。`.wfh-implement-spec/prompts/` 与 `.wfh-implement-spec/pending.json` 继续保存独立会话的接手与等待记录，任务编号、状态、原验收标准和产出路径沿用。
 

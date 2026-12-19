@@ -1,0 +1,15 @@
+# Creative Commons Attribution 4.0 International (CC-BY-4.0)
+
+Copyright (c) 2025-2026 wanfuhao-art
+
+All documentation, skill definitions (`SKILL.md`), shared protocols, templates, domain packs (`wfh-research/packs/`), and bundled non-code assets (`*.md`, `*.xlsx`, `*.txt`) in this repository are licensed under the **Creative Commons Attribution 4.0 International Public License (CC-BY-4.0)**.
+
+- **License Deed (human-readable summary)**: https://creativecommons.org/licenses/by/4.0/
+- **Canonical Legal Code**: https://creativecommons.org/licenses/by/4.0/legalcode
+- **Attribution**: Credit `wanfuhao-art` and link to `https://github.com/wanfuhao-art/wfh-science-skills`, indicate if changes were made, and include a link to the license above.
+
+> Note: This repository split was prepared offline without fabricating the verbatim ~400-line CC-BY-4.0 legalcode text from memory. Before tagging a public release, maintainers may optionally vendor the official legal text alongside this notice:
+>
+> ```bash
+> curl -fsSL https://creativecommons.org/licenses/by/4.0/legalcode.txt -o LICENSE-CC-BY-4.0.txt
+> ```
